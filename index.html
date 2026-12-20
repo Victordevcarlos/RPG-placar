@@ -206,6 +206,9 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .ri{width:18px;height:18px;vertical-align:-4px;margin-right:2px;color:var(--ta)}
 .rnum{display:grid;justify-items:center;min-width:44px}.rnum small{font-size:11px;color:var(--mute);font-weight:800}.rnum b{font:800 34px/1 "Grenze Gotisch",serif;color:var(--gold)}.rnum.f b{color:var(--ink)}
 @media(max-width:360px){.rrow{grid-template-columns:42px minmax(0,1fr) auto auto;gap:6px}.rem{width:42px;height:42px}.rnum b{font-size:28px}.logo{width:40px;height:40px}}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.fing span{position:absolute;left:50%;top:-38px;transform:translateX(-50%);white-space:nowrap;font:800 20px Nunito,sans-serif;color:currentColor;text-shadow:0 2px 4px #000;z-index:1}
+.fing.win span{top:-30px;font-size:14px}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -404,7 +407,7 @@ function vMesa(){
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
-  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''}">${ico(mainCls(p))}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
+  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''}">${dot(p)}${ico(mainCls(p))}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
   `<div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="--tb:${th[0]};--ta:${th[1]}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
@@ -519,14 +522,14 @@ function vResumo(){
   <div class="rlist">${S.players.map((p,i)=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],ld=p.id===top.id&&top.level>1;
     return `<button class="rrow ${i===S.cur?'cur':''}" data-a="ver" data-i="${i}" style="--tb:${th[0]};--ta:${th[1]}" aria-label="Abrir ficha de ${esc(p.name)}">
       <span class="rem">${ico(cl[0]||'Nenhuma')}</span>
-      <span class="rinfo"><b class="nm">${ld?g('coroa','xs')+' ':''}${esc(p.name)}</b><small class="nm">${[...races(p),...cl].map(k=>ico(k,'ri')).join('')} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</small></span>
+      <span class="rinfo"><b class="nm">${dot(p)}${ld?g('coroa','xs')+' ':''}${esc(p.name)}</b><small class="nm">${[...races(p),...cl].map(k=>ico(k,'ri')).join('')} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</small></span>
       <span class="rnum"><small>Nível</small><b>${p.level}</b></span>
       <span class="rnum f"><small>Força</small><b>${str(p)}</b></span></button>`}).join('')}</div>`;
 }
 function vNova(){
   const room=roomCard('rcin');
   return room+`<div class="sec2">${g('novo')}</div>
-  <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b>${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
+  <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b style="${o>=0?`background:${COLS[o%COLS.length]};border-color:${COLS[o%COLS.length]}`:''}">${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
   <div class="g2" style="margin-top:10px"><button data-a="pkall" aria-label="Marcar todos">${g('ok')}${g('ok')}</button><button data-a="pknone" aria-label="Limpar">${g('x')}</button></div>
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
@@ -553,24 +556,28 @@ addEventListener('keydown',e=>{if(S?.tab!=='mesa'||/INPUT|SELECT/.test(e.target.
 addEventListener('resize',()=>{const dk=$('deck');if(dk)dk.scrollTo({left:(S.cur+OFF())*dk.clientWidth,behavior:'instant'})});
 const d6=()=>1+Math.floor(Math.random()*6);
 const COLS=['#ffc83d','#9fe3ff','#ff8a8f','#b9f27c','#d6a8ff','#ffb36b','#f7eee6','#6be3c9','#ff6bd0','#8fa8ff'];
+const freeCol=()=>COLS.find(c=>!S.players.some(p=>p.color===c))||COLS[S.players.length%COLS.length];
+const pcol=p=>p.color||COLS[Math.max(0,S.players.indexOf(p))%COLS.length];
+const dot=p=>`<i class="dot" style="background:${pcol(p)}"></i>`;
 const T={pts:new Map(),timer:null,won:null,order:[],first:null};
-function tapReset(){T.pts.clear();clearTimeout(T.timer);T.won=null;T.order=[];T.first=null;$('tapzone').innerHTML='';$('tappanel').className='tappanel';$('tapmsg').textContent='☝ ☝ ☝';$('tapmsg').style.display=''}
+function tapReset(){T.pts.clear();clearTimeout(T.timer);T.won=null;T.order=[];T.first=null;$('tapzone').innerHTML='';$('tappanel').className='tappanel';$('tapmsg').style.display='';tapArm()}
+function tapNext(){const used=[...T.pts.values()].map(v=>v.pid);return S.players.find(p=>!used.includes(p.id))}
 function tapArm(){clearTimeout(T.timer);const z=$('tapzone');z.querySelector('.ring')?.remove();if(T.won)return;const n=T.pts.size;
-  $('tapmsg').textContent=n<2?(n?'☝ + ☝':'☝ ☝ ☝'):'3…';
+  const nx=tapNext();$('tapmsg').innerHTML=(nx?`☝ <span style="color:${pcol(nx)}">${esc(nx.name)}</span>`:'')+(n>=2?(nx?' · ':'')+'3…':'');
   if(n>=2){z.insertAdjacentHTML('beforeend','<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="107" stroke-dashoffset="107" transform="rotate(-90 20 20)"><animate attributeName="stroke-dashoffset" from="107" to="0" dur="3s" fill="freeze"/></circle></svg>');T.timer=setTimeout(tapPick,3000)}}
-function tapPick(){const ids=[...T.pts.keys()];if(ids.length<2)return;const w=ids[Math.floor(Math.random()*ids.length)];T.won=w;
+function tapPick(){const ids=[...T.pts.keys()];if(ids.length<2)return;const w=ids[Math.floor(Math.random()*ids.length)];T.won=w;const wp=T.pts.get(w).pid;if(wp&&P(wp)){T.first=wp;T.order=[wp]}
   T.pts.forEach((p,id)=>{p.el.classList.remove('wait');p.el.classList.add(id===w?'win':'lose')});$('tapzone').querySelector('.ring')?.remove();
-  $('tapmsg').textContent='★';try{navigator.vibrate?.(200)}catch(e){}
+  $('tapmsg').innerHTML=T.first?`★ ${esc(P(T.first).name)}`:'★';try{navigator.vibrate?.(200)}catch(e){}
   setTimeout(()=>{if(T.won)tapPanel()},1300)}
 function tapPanel(){const pn=$('tappanel');pn.className='tappanel show';$('tapmsg').style.display='none';
   if(!S.players.length){pn.innerHTML='<h3>Sem jogadores</h3><p>Monte a partida primeiro.</p><button class="gold" style="width:100%" data-a="tapclose">Fechar</button>';return}
   if(!T.first){pn.innerHTML=`<h3>★ ?</h3><div class="pick">${S.players.map(p=>`<div class="pk"><button data-a="tapfirst" data-id="${p.id}">${ico(mainCls(p))}${esc(p.name)}</button></div>`).join('')}</div><button style="width:100%" data-a="tapagain" aria-label="Sortear de novo">↺</button>`;return}
   const f=P(T.first),all=S.players.length,done=T.order.length===all;
   pn.innerHTML=`<h3>★ ${esc(f.name)}</h3><p>${done?'✓':'1 → 2 → 3…'}</p>
-  <div class="pick">${S.players.map(p=>{const o=T.order.indexOf(p.id);return `<div class="pk ${o>=0?'on':''}"><button data-a="taporder" data-id="${p.id}"><b>${o>=0?o+1:''}</b><span class="nm">${esc(p.name)}</span></button></div>`}).join('')}</div>
+  <div class="pick">${S.players.map(p=>{const o=T.order.indexOf(p.id);return `<div class="pk ${o>=0?'on':''}"><button data-a="taporder" data-id="${p.id}"><b style="background:${pcol(p)};border-color:${pcol(p)};color:#2a0a10">${o>=0?o+1:''}</b><span class="nm">${esc(p.name)}</span></button></div>`}).join('')}</div>
   <div class="g2"><button data-a="tapundo" aria-label="Refazer ordem">↺</button><button class="gold" data-a="tapok" ${done?'':'disabled style="opacity:.45"'} aria-label="Confirmar mesa">✓</button></div>`}
 {const z=document.getElementById('tapzone');
- const add=e=>{if(T.won||T.pts.size>=10)return;e.preventDefault();const c=COLS[T.pts.size%COLS.length],el=document.createElement('div');el.className='fing wait';el.style.color=c;el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';z.appendChild(el);T.pts.set(e.pointerId,{el});tapArm()};
+ const add=e=>{if(T.won||T.pts.size>=10)return;e.preventDefault();const pl=tapNext(),c=pl?pcol(pl):COLS[T.pts.size%COLS.length],el=document.createElement('div');el.className='fing wait';el.style.color=c;if(pl)el.innerHTML=`<span>${esc(pl.name)}</span>`;el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';z.appendChild(el);T.pts.set(e.pointerId,{el,pid:pl?.id});tapArm()};
  const mv=e=>{const p=T.pts.get(e.pointerId);if(p&&!T.won){p.el.style.left=e.clientX+'px';p.el.style.top=e.clientY+'px'}};
  const rm=e=>{const p=T.pts.get(e.pointerId);if(!p||T.won)return;p.el.remove();T.pts.delete(e.pointerId);tapArm()};
  z.addEventListener('pointerdown',add);z.addEventListener('pointermove',mv);['pointerup','pointercancel','pointerleave'].forEach(x=>z.addEventListener(x,rm));
@@ -601,7 +608,7 @@ const A={
   pknone(){S.pick=[];save();render()},
   addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n))S.pick.push(n);save();render()},
   delr(d){const n=S.roster[+d.i];ask(`Tirar ${n} da lista de jogadores?`,()=>{S.roster.splice(+d.i,1);S.pick=S.pick.filter(x=>x!==n);save();render()})},
-  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map(mk);S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0)},
+  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0)},
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
   undo(){if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());save();render()},
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
@@ -610,7 +617,7 @@ const A={
   lv(d){act(()=>{const p=P(d.id);p.level=Math.max(1,Math.min(10,p.level+ +d.d));log(`${p.name} foi para o nível ${p.level}`);if(p.level===10)toast(`${p.name} chegou ao nível 10!`)})},
   sex(d){act(()=>P(d.id).sex=d.v)},
   tmp(d){act(()=>P(d.id).tmp+= +d.d)},
-  addp(){const n=$('np').value.trim()||`Jogador ${S.players.length+1}`;act(()=>{S.players.push(mk(n));S.cur=S.players.length-1})},
+  addp(){const n=$('np').value.trim()||`Jogador ${S.players.length+1}`;act(()=>{S.players.push(Object.assign(mk(n),{color:freeCol()}));S.cur=S.players.length-1})},
   additem(d){const id=d.id,n=$('in-'+id).value.trim();if(!n)return toast('Dê um nome ao item');const b=parseInt($('ib-'+id).value)||0;act(()=>P(id).items.push({id:uid(),name:n,bonus:b,slot:$('is-'+id).value,big:$('ig-'+id).checked,on:true}))},
   gr(d){act(()=>{const p=P(d.id);p.gear=+d.d===0?0:(p.gear||0)+ +d.d})},
   die(d){const p=P(d.id);ask(`${p.name} morreu? Os itens serão descartados (nível, raça e classe ficam).`,()=>act(()=>{p.items=[];p.gear=0;p.tmp=0;log(`${p.name} morreu e perdeu os itens`)}))},
@@ -643,6 +650,7 @@ function start(data){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   S=s&&s.players?s:fresh();
   S.roster=S.roster||[...ROSTER];S.pick=S.pick||[];
+  S.players.forEach((p,i)=>{if(!p.color)p.color=COLS[i%COLS.length]});
   if(S.cb){S.cb.hb=(S.cb.hb||0)+(S.cb.mb?0:0);if(S.cb.mb&&S.cb.mons[0])S.cb.mons[0].mod=(S.cb.mons[0].mod||0)+S.cb.mb;S.cb.mb=0}
   S.players.forEach(p=>{if(p.items?.length){p.gear=(p.gear||0)+p.items.filter(i=>i.on).reduce((a,i)=>a+(+i.bonus||0),0);p.items=[]}p.gear=p.gear||0});
   render();
