@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada sala é um documento com código de 4 letras/números.
+    match /salas/{sala} {
+      allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+      match /jog/{jogador} {
+        allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+      }
+    }
+    // Nada fora de /salas pode ser lido ou gravado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
