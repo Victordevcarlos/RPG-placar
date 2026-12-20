@@ -37,7 +37,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 .ed{background:#1d0d13;border-radius:12px}.ed summary{min-height:48px;display:flex;align-items:center;padding:0 12px;font-weight:800;cursor:pointer;color:var(--mute)}
 .ed[open] summary{color:var(--gold)}.edin{display:grid;gap:12px;padding:4px 10px 12px}
 </style>
-<header><div class="wrap"><span id="lr"></span><span class="hb2"><button class="dicebtn tapb" data-a="tapopen" aria-label="Sortear quem começa"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#ffc83d" stroke-width="4" stroke-dasharray="8 6"/><circle cx="22" cy="26" r="7" fill="#f7eee6"/><circle cx="42" cy="24" r="7" fill="#9fe3ff"/><circle cx="32" cy="42" r="9" fill="#ffc83d"/></svg></button><button class="dicebtn" data-a="qroll" aria-label="Rolar o dado"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-12 21 35)"><rect x="4" y="18" width="34" height="34" rx="7" fill="#f7eee6"/><g fill="#a3162c"><circle cx="13" cy="27" r="3.2"/><circle cx="21" cy="35" r="3.2"/><circle cx="29" cy="43" r="3.2"/></g></g><g transform="rotate(14 43 23)"><rect x="28" y="8" width="30" height="30" rx="6" fill="#ffc83d"/><g fill="#2a0a10"><circle cx="36" cy="16" r="2.8"/><circle cx="50" cy="16" r="2.8"/><circle cx="36" cy="30" r="2.8"/><circle cx="50" cy="30" r="2.8"/></g></g></svg></button></span></div></header>
+<header><div class="wrap"><span id="lr"></span><span class="hb2"><button class="dicebtn roomb" data-a="roomsheet" aria-label="Sala"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1.2"/></svg></button><button class="dicebtn tapb" data-a="tapopen" aria-label="Sortear quem começa"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="#ffc83d" stroke-width="4" stroke-dasharray="8 6"/><circle cx="22" cy="26" r="7" fill="#f7eee6"/><circle cx="42" cy="24" r="7" fill="#9fe3ff"/><circle cx="32" cy="42" r="9" fill="#ffc83d"/></svg></button><button class="dicebtn" data-a="qroll" aria-label="Rolar o dado"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-12 21 35)"><rect x="4" y="18" width="34" height="34" rx="7" fill="#f7eee6"/><g fill="#a3162c"><circle cx="13" cy="27" r="3.2"/><circle cx="21" cy="35" r="3.2"/><circle cx="29" cy="43" r="3.2"/></g></g><g transform="rotate(14 43 23)"><rect x="28" y="8" width="30" height="30" rx="6" fill="#ffc83d"/><g fill="#2a0a10"><circle cx="36" cy="16" r="2.8"/><circle cx="50" cy="16" r="2.8"/><circle cx="36" cy="30" r="2.8"/><circle cx="50" cy="30" r="2.8"/></g></g></svg></button></span></div></header>
 
 <style>
 main{padding-top:16px}
@@ -180,6 +180,20 @@ nav .i{width:30px;height:30px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts button{min-height:58px;justify-content:flex-start;padding:0 12px;font-size:16px;gap:10px}
 .opts svg{width:32px;height:32px;color:var(--gold)}.opts .on{background:var(--gold);color:#2a0a10}.opts .on svg{color:#2a0a10}.sxi{font-size:26px;width:32px;text-align:center}
 .toast{z-index:12!important}
+.roomb{color:var(--gold)}.roomb .i{width:30px;height:30px}.bsin .roomc{margin:0;border:0;background:none;padding:0}
+.rsw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;color:var(--mute)}
+.tinfo{min-width:0}.top2 h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(22px,7vw,32px)!important}
+.chips button{max-width:46vw}.chips button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;line-height:38px}
+.pick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
+.pk button:first-child{min-width:0;justify-content:flex-start}.pk button:first-child{padding:0 4px 0 10px;gap:6px}.pk .x{width:36px;min-width:36px}.pk .x .i{width:18px;height:18px}
+@media(max-width:360px){.pk b{width:22px!important;height:22px!important;font-size:12px!important}.pk button:first-child{font-size:14px;padding-left:8px}}.nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who2 b,.bsh b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.bd{max-width:100%;overflow:hidden;white-space:nowrap}
+#lr{min-width:0}.hb2{flex:none}
+@media(max-width:360px){.wrap{padding:0 10px}.mini button{width:28px;min-height:36px;font-size:17px}.mini b{font-size:22px;min-width:26px}.st3 strong{font-size:34px}
+ .gl small{font-size:11px}.biglv{grid-template-columns:54px minmax(0,1fr) 54px!important}.biglv button{height:56px!important}.biglv .n strong{font-size:68px!important}
+ .emb2{width:60px;height:60px}.dicebtn{width:48px;height:46px}.quick button{font-size:12px}.opts{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:700px){.top2 h2{font-size:36px!important}.mini button{width:44px}.st3 strong{font-size:48px}}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -362,6 +376,7 @@ ajuda:'<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M
 wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19.5" r="1.2"/>',
 copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
 enviar:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
+troca:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
 lapis:'<path d="M4 20h4L20 8l-4-4L4 16zM14 6l4 4"/>',
 hist:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',
 volta:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/>'
@@ -401,7 +416,9 @@ function vMesa(){
 }
 let M=null;
 function renderBS(){
-  const e=$('bs');if(!e)return;const p=M&&P(M.id);
+  const e=$('bs');if(!e)return;
+  if(M&&M.k==='room'){$('bsin').innerHTML=roomCard('rcin2');e.classList.add('show');return}
+  const p=M&&P(M.id);
   if(!p){M=null;e.classList.remove('show');return}
   let h='';
   if(M.k==='edit'){const id=p.id;
@@ -477,17 +494,21 @@ function vRegras(){
   <h3>Classes</h3>${Object.entries(CLASSES).filter(([,v])=>v).map(([k,v])=>`<div class="note" style="margin-bottom:6px"><b>${k}:</b> ${v}</div>`).join('')}
   <p style="font-size:13px">Resumo nas nossas palavras; em caso de dúvida, vale o texto da carta e o manual da sua edição.</p></div>`;
 }
+function roomCard(inp){
+  const join=`<div class="newp" style="margin:0"><input id="${inp}" placeholder="Código" maxlength="4" autocapitalize="characters" aria-label="Código da sala"><button data-a="joinr" data-inp="${inp}" aria-label="Entrar na sala">${g('dir')}</button></div>`;
+  return S.room?`<div class="card roomc"><div class="rcode">${g('wifi')}<b>${S.room}</b></div><div class="g3"><button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button><button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div><div class="rsw">${g('troca')}${join}</div><button data-a="mkroom" aria-label="Criar outra sala">${g('mais')}${g('wifi')}</button></div>`
+   :`<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div><div class="g2"><button class="gold" data-a="mkroom" aria-label="Criar sala">${g('mais')}${g('wifi')}</button>${join}</div></div>`;
+}
 function vNova(){
-  const room=S.room?`<div class="card roomc"><div class="rcode">${g('wifi')}<b>${S.room}</b></div><p>Mande o link ou o código. Todos veem e alteram ao vivo.</p><div class="g3"><button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button><button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div></div>`
-   :`<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div><div class="g2"><button class="gold" data-a="mkroom">${g('mais')} Criar</button><div class="newp" style="margin:0"><input id="rcin" placeholder="Código" maxlength="4" autocapitalize="characters" aria-label="Código da sala"><button data-a="joinr" aria-label="Entrar">${g('dir')}</button></div></div></div>`;
+  const room=roomCard('rcin');
   return room+`<div class="sec2">${g('novo')}</div>
-  <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b>${o>=0?o+1:''}</b>${esc(n)}</button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
+  <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b>${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
   <div class="g2" style="margin-top:10px"><button data-a="pkall" aria-label="Marcar todos">${g('ok')}${g('ok')}</button><button data-a="pknone" aria-label="Limpar">${g('x')}</button></div>
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
   ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
 }
-function lr(){const e=$('lr');if(e)e.innerHTML=(S.room?`<button class="rc" data-a="tab" data-v="nova" aria-label="Sala">${g('wifi')}${S.room}</button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'')}
+function lr(){const e=$('lr');if(e)e.innerHTML=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}</button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'')}
 function render(){lr();setTimeout(renderBS,0);
   $('app').innerHTML={nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
@@ -522,7 +543,7 @@ function tapPanel(){const pn=$('tappanel');pn.className='tappanel show';$('tapms
   if(!T.first){pn.innerHTML=`<h3>★ ?</h3><div class="pick">${S.players.map(p=>`<div class="pk"><button data-a="tapfirst" data-id="${p.id}">${ico(mainCls(p))}${esc(p.name)}</button></div>`).join('')}</div><button style="width:100%" data-a="tapagain" aria-label="Sortear de novo">↺</button>`;return}
   const f=P(T.first),all=S.players.length,done=T.order.length===all;
   pn.innerHTML=`<h3>★ ${esc(f.name)}</h3><p>${done?'✓':'1 → 2 → 3…'}</p>
-  <div class="pick">${S.players.map(p=>{const o=T.order.indexOf(p.id);return `<div class="pk ${o>=0?'on':''}"><button data-a="taporder" data-id="${p.id}"><b>${o>=0?o+1:''}</b>${esc(p.name)}</button></div>`}).join('')}</div>
+  <div class="pick">${S.players.map(p=>{const o=T.order.indexOf(p.id);return `<div class="pk ${o>=0?'on':''}"><button data-a="taporder" data-id="${p.id}"><b>${o>=0?o+1:''}</b><span class="nm">${esc(p.name)}</span></button></div>`}).join('')}</div>
   <div class="g2"><button data-a="tapundo" aria-label="Refazer ordem">↺</button><button class="gold" data-a="tapok" ${done?'':'disabled style="opacity:.45"'} aria-label="Confirmar mesa">✓</button></div>`}
 {const z=document.getElementById('tapzone');
  const add=e=>{if(T.won||T.pts.size>=10)return;e.preventDefault();const c=COLS[T.pts.size%COLS.length],el=document.createElement('div');el.className='fing wait';el.style.color=c;el.style.left=e.clientX+'px';el.style.top=e.clientY+'px';z.appendChild(el);T.pts.set(e.pointerId,{el});tapArm()};
@@ -536,9 +557,10 @@ const A={
   set(d){if(!M)return;const m=M;act(()=>{const p=P(m.id);if(!p)return;if(m.k==='race')p.races[m.i]=d.v;else if(m.k==='cls')p.classes[m.i]=d.v;else p.sex=d.v});M=null;renderBS()},
   bsclose(){M=null;renderBS()},
   noop(){},
-  mkroom(){joinRoom(newCode(),true)},
-  joinr(){const c=($('rcin').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)return toast('Código com 4 letras');joinRoom(c,false)},
-  leave(){ask('Sair da sala? O jogo continua só neste celular.',leaveRoom)},
+  mkroom(){M=null;joinRoom(newCode(),true)},
+  roomsheet(){M={k:'room'};renderBS()},
+  joinr(d){const c=(($(d.inp||'rcin')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)return toast('Código com 4 letras');M=null;joinRoom(c,false)},
+  leave(){ask('Sair da sala? O jogo continua só neste celular.',()=>{M=null;leaveRoom()})},
   sharer(){const u=roomLink();if(navigator.share)navigator.share({title:'Sala '+S.room,text:'Entra na minha sala: '+S.room,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u).then(()=>toast('Link copiado'),()=>toast(u))}catch(e){toast(u)}}},
   copyc(){try{navigator.clipboard.writeText(S.room).then(()=>toast('Código copiado'),()=>toast('Código: '+S.room))}catch(e){toast('Código: '+S.room)}},
   tapopen(){tapReset();$('tap').classList.add('show')},
