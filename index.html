@@ -370,13 +370,14 @@ const g=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${
 const NM={raio:'Força',coroa:'Nível',bolsa:'Itens',pocao:'Modificação'};
 const gl=(k,c='')=>`<span class="gl ${c}">${g(k)}<small>${NM[k]}</small></span>`;
 const off=b=>b?'':'disabled style="opacity:.45"';
+const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<section class="slide">','<section class="slide" aria-hidden="true" inert>');return c(a[a.length-1])+a.join('')+c(a[0])};
 function vMesa(){
   const w=S.players.find(p=>p.level>=10);
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
   `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''}">${ico(mainCls(p))}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
-  `<div class="deck" id="deck">${S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="--tb:${th[0]};--ta:${th[1]}">
+  `<div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="--tb:${th[0]};--ta:${th[1]}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
       <div class="tinfo"><h2>${esc(p.name)}</h2><div class="badges">
@@ -393,7 +394,7 @@ function vMesa(){
     </div>
     <div class="quick q2">${[1,2,3,5].map(n=>`<button data-a="gr" data-id="${id}" data-d="${n}" aria-label="Itens +${n}">${g('bolsa','xs')}+${n}</button>`).join('')}<button data-a="gr" data-id="${id}" data-d="0" class="danger" aria-label="Zerar itens">${g('zerar')}</button></div>
     <div class="pad"><button class="gold wide" data-a="fight" data-id="${id}" aria-label="Lutar">${g('luta')}</button></div>
-    </div></section>`}).join('')}</div>`+
+    </div></section>`}))}</div>`+
   `<div class="newp" style="margin-top:14px"><input id="np" placeholder="Nome" maxlength="24" aria-label="Nome do novo jogador"><button class="gold" data-a="addp" aria-label="Adicionar jogador">${g('mais')}</button></div>`+
   `<div class="g2" style="margin-top:10px"><button data-a="lvall" aria-label="Todos no nível 1">${g('zerar')}${g('coroa')}</button><button class="gold" data-a="nova" aria-label="Nova partida">${g('novo')}</button></div>`+
   (S.log.length?`<div class="sec2">${g('hist')}</div><ul class="log">${S.log.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'');
@@ -491,12 +492,20 @@ function render(){lr();setTimeout(renderBS,0);
   $('app').innerHTML={nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
   const dk=$('deck');
-  if(dk){dk.scrollTo({left:S.cur*dk.clientWidth,behavior:'instant'});let t;dk.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(dk.scrollLeft/dk.clientWidth);if(i!==S.cur){S.cur=i;save();mark()}},80)})}
+  if(dk){dk.scrollTo({left:(S.cur+OFF())*dk.clientWidth,behavior:'instant'});let t;dk.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{
+    const n=S.players.length,w=dk.clientWidth;let pos=Math.round(dk.scrollLeft/w),i=pos-OFF();
+    if(OFF()){if(pos===0){i=n-1;dk.scrollTo({left:n*w,behavior:'instant'})}else if(pos===n+1){i=0;dk.scrollTo({left:w,behavior:'instant'})}}
+    if(i!==S.cur){S.cur=i;save();mark()}},90)})}
 }
 function mark(){document.querySelectorAll('#chips button').forEach((b,i)=>b.classList.toggle('on',i===S.cur));const c=$('chips')?.children[S.cur];c&&c.scrollIntoView({block:'nearest',inline:'center'});const pg=$('pg');if(pg)pg.textContent=`${S.cur+1}/${S.players.length}`}
-function go(i){const dk=$('deck');if(!dk)return;S.cur=Math.max(0,Math.min(S.players.length-1,i));dk.scrollTo({left:S.cur*dk.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});save();mark()}
-addEventListener('keydown',e=>{if(S?.tab!=='mesa'||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(S.cur+1);if(e.key==='ArrowLeft')go(S.cur-1)});
-addEventListener('resize',()=>{const dk=$('deck');if(dk)dk.scrollTo({left:S.cur*dk.clientWidth,behavior:'instant'})});
+const OFF=()=>S.players.length>1?1:0;
+function go(i,rel){const dk=$('deck');if(!dk)return;const n=S.players.length,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let pos=Math.max(0,Math.min(n-1,i))+OFF();
+  if(rel&&OFF()){pos=S.cur+1+rel;if(rm){pos=((S.cur+rel)%n+n)%n+1}}
+  dk.scrollTo({left:pos*dk.clientWidth,behavior:rm?'instant':'smooth'});
+  const real=OFF()?((pos-1)%n+n)%n:pos;S.cur=real;save();mark()}
+addEventListener('keydown',e=>{if(S?.tab!=='mesa'||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(0,1);if(e.key==='ArrowLeft')go(0,-1)});
+addEventListener('resize',()=>{const dk=$('deck');if(dk)dk.scrollTo({left:(S.cur+OFF())*dk.clientWidth,behavior:'instant'})});
 const d6=()=>1+Math.floor(Math.random()*6);
 const COLS=['#ffc83d','#9fe3ff','#ff8a8f','#b9f27c','#d6a8ff','#ffb36b','#f7eee6','#6be3c9','#ff6bd0','#8fa8ff'];
 const T={pts:new Map(),timer:null,won:null,order:[],first:null};
@@ -549,7 +558,7 @@ const A={
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
   undo(){if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());save();render()},
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
-  go(d){go(d.i!==undefined?+d.i:S.cur+ +d.d)},
+  go(d){d.i!==undefined?go(+d.i):go(0,+d.d)},
   fight(d){S.cb.hero=d.id;if(S.cb.helper===d.id)S.cb.helper='';if(!S.cb.mons.length)S.cb.mons.push({name:'Monstro',level:1,mod:0,rew:1,tr:0});S.tab='combate';save();render();scrollTo(0,0)},
   lv(d){act(()=>{const p=P(d.id);p.level=Math.max(1,Math.min(10,p.level+ +d.d));log(`${p.name} foi para o nível ${p.level}`);if(p.level===10)toast(`${p.name} chegou ao nível 10!`)})},
   sex(d){act(()=>P(d.id).sex=d.v)},
