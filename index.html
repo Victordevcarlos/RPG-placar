@@ -253,6 +253,7 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 @media(max-width:400px){.rc{padding:0 8px!important;font-size:14px}.rc .i{width:16px;height:16px}.rcn{margin-left:4px;padding-left:4px}.hl{gap:6px}}
 .roomb{position:relative}.roomb.conn{color:var(--ok)}.rbadge{background:var(--ok)!important;color:#08210f!important}
 .turnbar .tb{background:transparent;padding:0;justify-content:flex-start;min-height:40px;font-weight:600;color:var(--ink);text-align:start;display:block;line-height:40px}
+.rn{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}.rn svg{width:28px;height:28px;color:var(--gold)}.etag{font-style:normal;font-size:11px;background:#3a2312;color:var(--gold);border-radius:6px;padding:1px 6px;white-space:nowrap}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -364,6 +365,8 @@ const WIN=()=>S&&S.win?S.win:10;
 const expOn=()=>EXPS.filter(e=>(S.exp||[]).includes(e.k));
 const raceList=()=>['Humano','Elfo','Anão','Halfling',...expOn().flatMap(e=>e.races)];
 const classList=()=>['Nenhuma','Guerreiro','Mago','Clérigo','Ladrão',...expOn().flatMap(e=>e.classes)];
+const expTag=k=>{const e=EXPS.find(e=>e.races.includes(k)||e.classes.includes(k));return e?` <em class="etag">${e.n}</em>`:''};
+function expChips(){return `<div class="onl"><small>Expansões · vitória no nível ${WIN()}</small><div class="onchips">${EXPS.map(e=>`<button class="onc ${(S.exp||[]).includes(e.k)?'me':''}" data-a="exp" data-k="${e.k}">${(S.exp||[]).includes(e.k)?'✓ ':''}${e.n.replace('Munchkin ','M')}</button>`).join('')}<button class="onc ${WIN()===20?'me':''}" data-a="epic">${WIN()===20?'✓ ':''}Épico 20</button></div></div>`}
 function expBox(){const on=S.exp||[];return `<div class="card expc"><div class="exph">${g('livro')}<b>Expansões</b><small class="nw">Vitória no nível <b>${WIN()}</b></small></div>
   <div class="expl">${EXPS.map(e=>`<button class="expb ${on.includes(e.k)?'on':''}" data-a="exp" data-k="${e.k}"><span class="ck">${on.includes(e.k)?'✓':''}</span><span class="et"><b>${e.n}</b><small>${e.t}</small><em>${[...e.races,...e.classes].length?'Novas: '+[...e.races,...e.classes].map(k=>`<span class="nw">${k}</span>`).join(', '):''}${e.x?((e.races.length+e.classes.length)?' · ':'')+e.x:''} · <span class="nw">até o nível 10</span></em></span><span class="eic">${[...e.races,...e.classes].map(k=>ico(k)).join('')}</span></button>`).join('')}
   <button class="expb ${WIN()===20?'on':''}" data-a="epic"><span class="ck">${WIN()===20?'✓':''}</span><span class="et"><b>Regra Épica</b><small>Epic Munchkin</small><em>Jogo vai <span class="nw">até o nível 20</span></em></span><span class="eic">${g('coroa')}</span></button></div>
@@ -607,20 +610,21 @@ function vRegras(){
   <h3>Combate</h3><p>Sua força é nível + itens equipados + bônus. Precisa ser <b>maior</b> que a do monstro (o Guerreiro vence empates). Você pode pedir ajuda a um jogador; o ajudante não ganha nível (exceto o Elfo, que ganha 1). Vencendo, você ganha os níveis e tesouros do monstro.</p>
   <h3>Fuga</h3><p>Role o dado para cada monstro: <b>5 ou 6</b> escapa. O Elfo ganha +1. Falhou, sofre a "Coisa ruim" do monstro.</p>
   <h3>Morte</h3><p>Você perde todos os itens e cartas, mas mantém nível, raça, classe e maldições.</p>
-  <h3>Raças</h3>${Object.entries(RACES).map(([k,v])=>`<div class="note" style="margin-bottom:6px"><b>${k}:</b> ${v}</div>`).join('')}
-  <h3>Classes</h3>${Object.entries(CLASSES).filter(([,v])=>v).map(([k,v])=>`<div class="note" style="margin-bottom:6px"><b>${k}:</b> ${v}</div>`).join('')}
+  <p class="vhint">Expansões nesta partida: <b>${expOn().map(e=>e.n).join(', ')||'só o jogo básico'}</b> · vitória no nível <b>${WIN()}</b></p>
+  <h3>Raças</h3>${raceList().map(k=>`<div class="note rn" style="margin-bottom:6px">${ico(k)}<span><b>${k}:</b> ${RACES[k]}${expTag(k)}</span></div>`).join('')}
+  <h3>Classes</h3>${classList().filter(k=>CLASSES[k]).map(k=>`<div class="note rn" style="margin-bottom:6px">${ico(k)}<span><b>${k}:</b> ${CLASSES[k]}${expTag(k)}</span></div>`).join('')}
   <p style="font-size:13px">Resumo nas nossas palavras; em caso de dúvida, vale o texto da carta e o manual da sua edição.</p></div>`;
 }
 function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 function roomCard(inp){
   const join=`<div class="newp" style="margin:0"><input id="${inp}" placeholder="Código" maxlength="4" autocapitalize="characters" aria-label="Código da sala"><button data-a="joinr" data-inp="${inp}" aria-label="Entrar na sala">${g('dir')}</button></div>`;
-  if(!S.room)return `<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div><button class="gold wide" data-a="mkroom">${g('mais')} Criar sala</button><small class="or">ou entre com o código</small>${join}</div>`;
+  if(!S.room)return `<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div>${expChips()}<button class="gold wide" data-a="mkroom">${g('mais')} Criar sala</button><small class="or">ou entre com o código</small>${join}</div>`;
   const site=typeof roomLink==='function',qr=site&&window.qrcode?qrSvg(roomLink()):'',on=onList();
   return `<div class="card roomc"><div class="rtop">${qr?`<div class="qr">${qr}</div>`:''}<div class="rcode2"><small>Código da sala</small><b>${S.room}</b><small>${on.length} conectado${on.length===1?'':'s'}</small></div></div>
   <div class="${site?'g3':'g2'}">${site?`<button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button>`:''}<button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div>
   <div class="onl"><small>Na sala agora</small><div class="onchips">${on.map(o=>`<span class="onc ${o.me?'me':''}"><i class="dot" style="background:${o.c}"></i>${esc(o.n)}${o.me?' (você)':''}</span>`).join('')||'<span class="onc">Só você por enquanto</span>'}</div></div>
   ${S.players.length?`<div class="onl"><small>Quem é você neste celular?</small><div class="onchips">${S.players.map(p=>`<button class="onc ${ME()===p.id?'me':''}" data-a="iam" data-id="${p.id}">${dot(p)}${esc(p.name)}</button>`).join('')}</div></div>`:''}
-  <div class="onl"><small>Expansões da sala · vitória no nível ${WIN()}</small><div class="onchips">${expOn().map(e=>`<span class="onc">${e.n}</span>`).join('')||'<span class="onc">Só o jogo básico</span>'}<button class="onc" data-a="tab" data-v="nova">${g('lapis','xs')} Mudar</button></div></div>
+  ${expChips()}
   <div class="rsw">${g('troca')}${join}</div><button data-a="mkroom" aria-label="Criar outra sala">${g('mais')} Criar outra sala</button></div>`;
 }
 function vResumo(){
