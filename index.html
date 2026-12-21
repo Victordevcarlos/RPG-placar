@@ -631,7 +631,6 @@ function vNova(){
   return room+`<div class="sec2">${g('novo')}</div>
   <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b style="${o>=0?`background:${COLS[o%COLS.length]};border-color:${COLS[o%COLS.length]}`:''}">${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
-  <div class="g2" style="margin-top:10px"><button data-a="pkall" aria-label="Marcar todos">${g('ok')}${g('ok')}</button><button data-a="pknone" aria-label="Limpar">${g('x')}</button></div>
   ${expBox()}
   ${S.room?`<p class="vhint" style="margin-top:12px">A partida nova vai para a sala <b>${S.room}</b>.</p>`:`<label class="chk mkr"><input type="checkbox" id="mkr" data-c="mkr" ${S.mkr!==false?'checked':''}>Criar sala para todos jogarem juntos</label>`}
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
