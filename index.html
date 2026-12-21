@@ -217,6 +217,10 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .vhint{margin:0;font-size:12px;color:var(--mute)}
 body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .sheet .track i.on{background:var(--ta)}.sheet .biglv .n strong{color:var(--ta)}
+.deckwrap{position:relative}.dnav{display:none}
+@media(hover:hover) and (pointer:fine){.deck{cursor:grab}.dnav{display:flex;position:absolute;top:150px;z-index:3;width:44px;height:64px;padding:0;font-size:34px;border-radius:14px;background:rgba(0,0,0,.55);color:var(--gold)}
+ .dnav.l{left:-54px}.dnav.r{right:-54px}.dnav:hover{background:var(--red)}}
+@media(hover:hover) and (pointer:fine) and (max-width:840px){.dnav.l{left:4px}.dnav.r{right:4px}.dnav{top:200px;opacity:.8}}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -423,7 +427,7 @@ function vMesa(){
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
   `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''}">${dot(p)}${ico(mainCls(p))}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
-  `<div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
+  `<div class="deckwrap"><button class="dnav l" data-a="go" data-d="-1" aria-label="Jogador anterior">‹</button><button class="dnav r" data-a="go" data-d="1" aria-label="Próximo jogador">›</button><div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
       <div class="tinfo"><h2>${esc(p.name)}</h2><div class="badges">
@@ -440,7 +444,7 @@ function vMesa(){
     </div>
     <div class="quick q2">${[1,2,3,5].map(n=>`<button data-a="gr" data-id="${id}" data-d="${n}" aria-label="Itens +${n}">${g('bolsa','xs')}+${n}</button>`).join('')}<button data-a="gr" data-id="${id}" data-d="0" class="danger" aria-label="Zerar itens">${g('zerar')}</button></div>
     <div class="pad"><button class="gold wide" data-a="fight" data-id="${id}" aria-label="Lutar">${g('luta')}</button></div>
-    </div></section>`}))}</div>`+
+    </div></section>`}))}</div></div>`+
   `<div class="newp" style="margin-top:14px"><input id="np" placeholder="Nome" maxlength="24" aria-label="Nome do novo jogador"><button class="gold" data-a="addp" aria-label="Adicionar jogador">${g('mais')}</button></div>`+
   `<div class="g2" style="margin-top:10px"><button data-a="lvall" aria-label="Todos no nível 1">${g('zerar')}${g('coroa')}</button><button class="gold" data-a="nova" aria-label="Nova partida">${g('novo')}</button></div>`+
   (S.log.length?`<div class="sec2">${g('hist')}</div><ul class="log">${S.log.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'');
@@ -559,7 +563,10 @@ function render(){lr();setTimeout(renderBS,0);
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
   const dk=$('deck');
   if(dk){const want=(S.cur+OFF())*dk.clientWidth;if(!dk._sw&&Math.abs(dk.scrollLeft-want)>2)dk.scrollTo({left:want,behavior:'instant'});
-    if(dk._bound)return;dk._bound=1;let t;dk.addEventListener('scroll',()=>{dk._sw=1;clearTimeout(t);t=setTimeout(()=>{dk._sw=0;
+    if(dk._bound)return;dk._bound=1;let t;
+    {let st=null;dk.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('button,input,select,a'))return;st={x:e.clientX,l:dk.scrollLeft};dk.style.scrollSnapType='none';dk.style.cursor='grabbing'});
+     addEventListener('pointermove',e=>{if(st)dk.scrollLeft=st.l-(e.clientX-st.x)});
+     addEventListener('pointerup',e=>{if(!st)return;const dx=e.clientX-st.x;dk.scrollLeft=st.l;st=null;dk.style.scrollSnapType='';dk.style.cursor='';if(dx<-40)go(0,1);else if(dx>40)go(0,-1)})}dk.addEventListener('scroll',()=>{dk._sw=1;clearTimeout(t);t=setTimeout(()=>{dk._sw=0;
     const n=S.players.length,w=dk.clientWidth;let pos=Math.round(dk.scrollLeft/w),i=pos-OFF();
     if(OFF()){if(pos===0){i=n-1;dk.scrollTo({left:n*w,behavior:'instant'})}else if(pos===n+1){i=0;dk.scrollTo({left:w,behavior:'instant'})}}
     if(i!==S.cur){S.cur=i;save();mark()}},90)})}
