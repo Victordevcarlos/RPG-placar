@@ -254,6 +254,12 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 .roomb{position:relative}.roomb.conn{color:var(--ok)}.rbadge{background:var(--ok)!important;color:#08210f!important}
 .turnbar .tb{background:transparent;padding:0;justify-content:flex-start;min-height:40px;font-weight:600;color:var(--ink);text-align:start;display:block;line-height:40px}
 .rn{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}.rn svg{width:28px;height:28px;color:var(--gold)}.etag{font-style:normal;font-size:11px;background:#3a2312;color:var(--gold);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.nrow{display:flex;align-items:center;gap:8px;min-width:0}.nrow h2{flex:1 1 auto;min-width:0}
+.tpill{flex:none;max-width:60%;white-space:nowrap;min-height:36px;padding:0 10px;border-radius:18px;gap:5px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;font-weight:800}
+.tpill .tico{width:14px;height:14px;color:var(--pc,var(--gold));margin:0}.tpill .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tpill.on{background:var(--ta);color:#1a0a10;border-color:transparent;animation:glow2 1.6s ease-in-out infinite}.tpill.on .tico{color:#1a0a10}.tpill.on b{font-weight:900;border-left:1px solid rgba(0,0,0,.3);padding-left:6px}
+@media(max-width:440px){.tpill.on span{display:none}.tpill.on b{border:0;padding-left:0}.tpill{padding:0 9px}}
+@keyframes glow2{50%{box-shadow:0 0 12px var(--ta)}}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -503,6 +509,9 @@ const g=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${
 const NM={raio:'Força',coroa:'Nível',bolsa:'Itens',pocao:'Modificação'};
 const gl=(k,c='')=>`<span class="gl ${c}">${g(k)}<small>${NM[k]}</small></span>`;
 const off=b=>b?'':'disabled style="opacity:.45"';
+function turnPill(p){const t=TURN();if(!t)return '';
+  if(t===p){const mine=ME()===p.id;return `<button class="tpill on ${mine?'mine':''}" data-a="pass" aria-label="Passar a vez">${tico()}<span>${mine?'Sua vez':'Vez'}</span><b>Passar ›</b></button>`}
+  return `<button class="tpill" data-a="goturn" aria-label="Ir para a vez de ${esc(t.name)}" style="--pc:${pcol(t)}">${tico()}<span class="nm">${esc(t.name)}</span></button>`}
 function turnBar(){const t=TURN();if(!t)return '';const mine=ME()===t.id;
   return `<div class="turnbar ${mine?'mine':''}" style="--pc:${pcol(t)}">${tico()}<button class="tb" data-a="goturn" aria-label="Ir para a ficha de ${esc(t.name)}">${mine?'<b>Sua vez!</b>':`Vez de <b>${esc(t.name)}</b>`}</button><button class="${mine?'gold':''}" data-a="pass" aria-label="Passar a vez">Passar a vez ›</button></div>`}
 const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<section class="slide">','<section class="slide" aria-hidden="true" inert>');return c(a[a.length-1])+a.join('')+c(a[0])};
@@ -511,11 +520,11 @@ function vMesa(){
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
-  turnBar()+`<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${dot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
+  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${dot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
   `<div class="deckwrap"><button class="dnav l" data-a="go" data-d="-1" aria-label="Jogador anterior">‹</button><button class="dnav r" data-a="go" data-d="1" aria-label="Próximo jogador">›</button><div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
-      <div class="tinfo"><h2>${TURN()===p?tico():''}${esc(p.name)}${ME()===p.id?'<small class="voce">você</small>':''}</h2><div class="badges">
+      <div class="tinfo"><div class="nrow"><h2>${esc(p.name)}${ME()===p.id?'<small class="voce">você</small>':''}</h2>${turnPill(p)}</div><div class="badges">
         ${races(p).map((r,i)=>`<button class="bd" data-a="pick" data-k="race" data-id="${id}" data-i="${i}" aria-label="Trocar raça">${ico(r)}${esc(r)}</button>`).join('')}
         ${(p.sup?[0,1]:[0]).map(i=>`<button class="bd" data-a="pick" data-k="cls" data-id="${id}" data-i="${i}" aria-label="Trocar classe">${ico(p.classes[i])}${p.classes[i]==='Nenhuma'?'Sem classe':esc(p.classes[i])}</button>`).join('')}
         <button class="bd sx" data-a="pick" data-k="sex" data-id="${id}" aria-label="Trocar sexo">${p.sex==='M'?'♂':'♀'}</button></div></div>
