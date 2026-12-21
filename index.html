@@ -270,6 +270,8 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 .wconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3s linear infinite}
 @keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+.wait{text-align:center;padding:18px 8px 10px}.wico{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:2px solid var(--gold);color:var(--gold);animation:pul 1.6s ease-in-out infinite}.wico .i{width:44px;height:44px}
+.wait h2{font-size:30px;color:var(--gold)}.wait p{color:var(--mute);margin:8px 0 0}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -383,7 +385,7 @@ const expOn=()=>EXPS.filter(e=>(S.exp||[]).includes(e.k));
 const raceList=()=>['Humano','Elfo','Anão','Halfling',...expOn().flatMap(e=>e.races)];
 const classList=()=>['Nenhuma','Guerreiro','Mago','Clérigo','Ladrão',...expOn().flatMap(e=>e.classes)];
 const expTag=k=>{const e=EXPS.find(e=>e.races.includes(k)||e.classes.includes(k));return e?` <em class="etag">${e.n}</em>`:''};
-function expChips(){return `<div class="onl"><small>Expansões · vitória no nível ${WIN()}</small><div class="onchips">${EXPS.map(e=>`<button class="onc ${(S.exp||[]).includes(e.k)?'me':''}" data-a="exp" data-k="${e.k}">${(S.exp||[]).includes(e.k)?'✓ ':''}${e.n.replace('Munchkin ','M')}</button>`).join('')}<button class="onc ${WIN()===20?'me':''}" data-a="epic">${WIN()===20?'✓ ':''}Épico 20</button></div></div>`}
+function expChips(){return `<div class="onl"><small>Expansões · vitória no nível ${WIN()}</small><div class="onchips">${EXPS.map(e=>`<button class="onc ${(S.exp||[]).includes(e.k)?'me':''}" data-a="exp" data-k="${e.k}">${(S.exp||[]).includes(e.k)?'✓ ':''}${/^Munchkin \d/.test(e.n)?e.n.replace('Munchkin ','M'):e.n.replace('Munchkin ','')}</button>`).join('')}<button class="onc ${WIN()===20?'me':''}" data-a="epic">${WIN()===20?'✓ ':''}Épico 20</button></div></div>`}
 function expBox(){const on=S.exp||[];return `<div class="card expc"><div class="exph">${g('livro')}<b>Expansões</b><small class="nw">Vitória no nível <b>${WIN()}</b></small></div>
   <div class="expl">${EXPS.map(e=>`<button class="expb ${on.includes(e.k)?'on':''}" data-a="exp" data-k="${e.k}"><span class="ck">${on.includes(e.k)?'✓':''}</span><span class="et"><b>${e.n}</b><small>${e.t}</small><em>${[...e.races,...e.classes].length?'Novas: '+[...e.races,...e.classes].map(k=>`<span class="nw">${k}</span>`).join(', '):''}${e.x?((e.races.length+e.classes.length)?' · ':'')+e.x:''} · <span class="nw">até o nível 10</span></em></span><span class="eic">${[...e.races,...e.classes].map(k=>ico(k)).join('')}</span></button>`).join('')}
   <button class="expb ${WIN()===20?'on':''}" data-a="epic"><span class="ck">${WIN()===20?'✓':''}</span><span class="et"><b>Regra Épica</b><small>Epic Munchkin</small><em>Jogo vai <span class="nw">até o nível 20</span></em></span><span class="eic">${g('coroa')}</span></button></div>
@@ -443,7 +445,7 @@ function beat(){if(!db||!S.room||!RM.ready)return;const p=P(ME());try{db.doc('sa
 function unbeat(code){clearInterval(beatT);beatT=null;if(db&&code)try{db.doc('salas/'+code+'/on/'+CID).delete().catch(()=>{})}catch(e){}ON={}}
 addEventListener('pagehide',()=>{if(S&&S.room)unbeat(S.room)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&S.room)beat()});
-function leaveRoom(){unbeat(S.room);unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';S.room='';try{history.replaceState(null,'',location.pathname)}catch(e){}save();render()}
+function leaveRoom(clear){unbeat(S.room);unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';S.room='';try{history.replaceState(null,'',location.pathname)}catch(e){}if(clear){S.players=[];S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.turn='';S.winner=null;S.gid='';S.log=[];S.rolls=[];S.cur=0;S.tab='mesa';try{localStorage.removeItem('pl-eu')}catch(e){}}save();render();if(clear){scrollTo(0,0);toast('Você saiu da sala')}}
 function joinRoom(code,create){
   if(!db){toast('Salas indisponíveis: configure o config.js');return}
   if(S.room&&S.room!==code)unbeat(S.room);
@@ -539,7 +541,7 @@ const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<sectio
 function vMesa(){
   const w=S.players.find(p=>p.level>=WIN());
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
-  if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
+  if(!S.players.length)return `<div class="wait"><div class="wico">${g('wifi')}</div><h2>Esperando você entrar numa sala</h2><p>Digite o código que apareceu no celular de quem criou, abra o link ou leia o QR Code. Ou crie uma sala nova.</p></div>${roomCard('rcin3')}<button class="wide" style="margin-top:10px" data-a="nova">${g('novo')} Jogar só neste celular</button>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
   `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${dot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
   `<div class="deckwrap"><button class="dnav l" data-a="go" data-d="-1" aria-label="Jogador anterior">‹</button><button class="dnav r" data-a="go" data-d="1" aria-label="Próximo jogador">›</button><div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
@@ -768,7 +770,7 @@ const A={
   mkroom(){M=null;joinRoom(newCode(),true)},
   roomsheet(){M={k:'room'};renderBS()},
   joinr(d){const c=(($(d.inp||'rcin')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)return toast('Código com 4 letras');M=null;joinRoom(c,false)},
-  leave(){ask('Sair da sala? O jogo continua só neste celular.',()=>{M=null;leaveRoom()})},
+  leave(){ask('Sair da sala? Você sai da lista de conectados e a partida dessa sala some deste celular.',()=>{M=null;leaveRoom(true)})},
   sharer(){const u=roomLink();if(navigator.share)navigator.share({title:'Sala '+S.room,text:'Entra na minha sala: '+S.room,url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u).then(()=>toast('Link copiado'),()=>toast(u))}catch(e){toast(u)}}},
   copyc(){try{navigator.clipboard.writeText(S.room).then(()=>toast('Código copiado'),()=>toast('Código: '+S.room))}catch(e){toast('Código: '+S.room)}},
   tapopen(){tapReset();$('tap').classList.add('show')},
