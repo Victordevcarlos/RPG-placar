@@ -246,6 +246,7 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 @keyframes glow{50%{box-shadow:0 0 14px var(--pc)}}
 .top2 h2 .tico{width:20px;height:20px;color:var(--ta)}.voce{font:800 12px Nunito;background:var(--ta);color:#1a0a10;border-radius:8px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 .lastd{min-height:36px;padding:0 8px;background:#7a0f21;gap:4px;color:var(--gold)}.lastd .i{width:18px;height:18px}.lastd b{font:800 24px/1 'Grenze Gotisch',serif}
+.nw{white-space:nowrap}.maxj{margin-left:8px;font-weight:800;color:var(--mute);font-size:15px;align-self:center}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -357,9 +358,9 @@ const WIN=()=>S&&S.win?S.win:10;
 const expOn=()=>EXPS.filter(e=>(S.exp||[]).includes(e.k));
 const raceList=()=>['Humano','Elfo','Anão','Halfling',...expOn().flatMap(e=>e.races)];
 const classList=()=>['Nenhuma','Guerreiro','Mago','Clérigo','Ladrão',...expOn().flatMap(e=>e.classes)];
-function expBox(){const on=S.exp||[];return `<div class="card expc"><div class="exph">${g('livro')}<b>Expansões</b><small>Vitória no nível <b>${WIN()}</b></small></div>
-  <div class="expl">${EXPS.map(e=>`<button class="expb ${on.includes(e.k)?'on':''}" data-a="exp" data-k="${e.k}"><span class="ck">${on.includes(e.k)?'✓':''}</span><span class="et"><b>${e.n}</b><small>${e.t}</small><em>${[...e.races,...e.classes].length?'Novas: '+[...e.races,...e.classes].map(k=>k==='Nenhuma'?'':k).join(', '):''}${e.x?((e.races.length+e.classes.length)?' · ':'')+e.x:''} · até o nível 10</em></span><span class="eic">${[...e.races,...e.classes].map(k=>ico(k)).join('')}</span></button>`).join('')}
-  <button class="expb ${WIN()===20?'on':''}" data-a="epic"><span class="ck">${WIN()===20?'✓':''}</span><span class="et"><b>Regra Épica</b><small>Epic Munchkin</small><em>Jogo vai até o nível 20</em></span><span class="eic">${g('coroa')}</span></button></div>
+function expBox(){const on=S.exp||[];return `<div class="card expc"><div class="exph">${g('livro')}<b>Expansões</b><small class="nw">Vitória no nível <b>${WIN()}</b></small></div>
+  <div class="expl">${EXPS.map(e=>`<button class="expb ${on.includes(e.k)?'on':''}" data-a="exp" data-k="${e.k}"><span class="ck">${on.includes(e.k)?'✓':''}</span><span class="et"><b>${e.n}</b><small>${e.t}</small><em>${[...e.races,...e.classes].length?'Novas: '+[...e.races,...e.classes].map(k=>`<span class="nw">${k}</span>`).join(', '):''}${e.x?((e.races.length+e.classes.length)?' · ':'')+e.x:''} · <span class="nw">até o nível 10</span></em></span><span class="eic">${[...e.races,...e.classes].map(k=>ico(k)).join('')}</span></button>`).join('')}
+  <button class="expb ${WIN()===20?'on':''}" data-a="epic"><span class="ck">${WIN()===20?'✓':''}</span><span class="et"><b>Regra Épica</b><small>Epic Munchkin</small><em>Jogo vai <span class="nw">até o nível 20</span></em></span><span class="eic">${g('coroa')}</span></button></div>
   <div class="irow"><span class="gl lb">${g('trofeu')}<small>Nível final</small></span><div class="step"><button data-a="winlv" data-d="-1" aria-label="Diminuir nível final">−</button><b class="val">${WIN()}</b><button data-a="winlv" data-d="1" aria-label="Aumentar nível final">+</button></div></div></div>`}
 const SLOTS=['Cabeça','Armadura','Calçado','1 Mão','2 Mãos','Outro'];
 const KEY='munchkin-placar-v1';
@@ -368,6 +369,7 @@ const MON='<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path
 const sg=n=>(n>=0?'+':'')+n;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=n=>({id:uid(),name:n,sex:'M',level:1,races:['Humano','Humano'],classes:['Nenhuma','Nenhuma'],half:false,sup:false,items:[],tmp:0});
+const MAXJ=6;
 const ROSTER=['Thiago','Victor','Emylly','Jilto','Carlos','Moisés','Kaio','Luan','Christian'];
 const fresh=()=>({players:[],roster:[...ROSTER],pick:[],tab:'nova',sel:null,cb:{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null},rolls:[],log:[]});
 let S,hist=[],pending=null;
@@ -628,7 +630,7 @@ function vResumo(){
 }
 function vNova(){
   const room=roomCard('rcin');
-  return room+`<div class="sec2">${g('novo')}</div>
+  return room+`<div class="sec2">${g('novo')}<small class="maxj">${S.pick.length}/${MAXJ}</small></div>
   <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b style="${o>=0?`background:${COLS[o%COLS.length]};border-color:${COLS[o%COLS.length]}`:''}">${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
   ${expBox()}
@@ -730,10 +732,10 @@ const A={
   tapundo(){T.order=[T.first];tapPanel()},
   tapok(){const ord=T.order.map(P).filter(Boolean);if(ord.length!==S.players.length)return;const f=ord[0].name;act(()=>{S.players=ord;S.cur=0;S.turn=ord[0].id;S.tab='mesa';log(`${f} começa. Ordem: ${ord.map(p=>p.name).join(' → ')}`)});A.tapclose();toast(`${f} começa!`);scrollTo(0,0)},
   nova(){S.pick=S.pick?.length?S.pick:S.players.map(p=>p.name).filter(n=>S.roster.includes(n));S.tab='nova';save();render();scrollTo(0,0)},
-  pk(d){const n=S.roster[+d.i],i=S.pick.indexOf(n);i>=0?S.pick.splice(i,1):S.pick.push(n);save();render()},
+  pk(d){const n=S.roster[+d.i],i=S.pick.indexOf(n);if(i<0&&S.pick.length>=MAXJ)return toast(`Máximo de ${MAXJ} jogadores`);i>=0?S.pick.splice(i,1):S.pick.push(n);save();render()},
   pkall(){S.pick=[...S.roster];save();render()},
   pknone(){S.pick=[];save();render()},
-  addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n))S.pick.push(n);save();render()},
+  addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n)&&S.pick.length<MAXJ)S.pick.push(n);else if(!S.pick.includes(n))toast(`Máximo de ${MAXJ} jogadores`);save();render()},
   delr(d){const n=S.roster[+d.i];ask(`Tirar ${n} da lista de jogadores?`,()=>{S.roster.splice(+d.i,1);S.pick=S.pick.filter(x=>x!==n);save();render()})},
   startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.turn=S.players[0]?.id||'';S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
@@ -744,7 +746,7 @@ const A={
   lv(d){act(()=>{const p=P(d.id);p.level=Math.max(1,Math.min(WIN(),p.level+ +d.d));log(`${p.name} foi para o nível ${p.level}`);if(p.level>=WIN())toast(`${p.name} chegou ao nível ${WIN()}!`)})},
   sex(d){act(()=>P(d.id).sex=d.v)},
   tmp(d){act(()=>P(d.id).tmp+= +d.d)},
-  addp(){const n=$('np').value.trim()||`Jogador ${S.players.length+1}`;act(()=>{S.players.push(Object.assign(mk(n),{color:freeCol()}));S.cur=S.players.length-1})},
+  addp(){if(S.players.length>=MAXJ)return toast(`Máximo de ${MAXJ} jogadores`);const n=$('np').value.trim()||`Jogador ${S.players.length+1}`;act(()=>{S.players.push(Object.assign(mk(n),{color:freeCol()}));S.cur=S.players.length-1})},
   additem(d){const id=d.id,n=$('in-'+id).value.trim();if(!n)return toast('Dê um nome ao item');const b=parseInt($('ib-'+id).value)||0;act(()=>P(id).items.push({id:uid(),name:n,bonus:b,slot:$('is-'+id).value,big:$('ig-'+id).checked,on:true}))},
   gr(d){act(()=>{const p=P(d.id);p.gear=+d.d===0?0:(p.gear||0)+ +d.d})},
   die(d){const p=P(d.id);ask(`${p.name} morreu? Os itens serão descartados (nível, raça e classe ficam).`,()=>act(()=>{p.items=[];p.gear=0;p.tmp=0;log(`${p.name} morreu e perdeu os itens`)}))},
