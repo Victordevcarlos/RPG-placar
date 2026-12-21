@@ -232,6 +232,12 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .onc.me{border-color:var(--gold);color:var(--gold)}button.onc{min-height:40px}
 .rcn{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding-left:6px;border-left:1px solid rgba(255,255,255,.3);color:#fff}
 .mkr{margin-top:12px;font-size:15px}
+.expc{margin-top:12px}.exph{display:flex;align-items:center;gap:8px;color:var(--gold)}.exph b{font:800 24px "Grenze Gotisch",serif}.exph small{margin-left:auto;color:var(--mute);font-weight:700}.exph small b{font:800 20px Nunito;color:var(--gold)}
+.expl{display:grid;gap:6px}.expb{display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;justify-content:stretch;min-height:58px;padding:6px 10px;background:#1d0d13;border:2px solid var(--line)}
+.expb.on{border-color:var(--gold);background:#3a2312}.ck{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;color:#2a0a10;font-weight:900}.expb.on .ck{background:var(--gold);border-color:var(--gold)}
+.et{display:grid;min-width:0}.et b{font-size:15px}.et small{color:var(--mute);font-size:12px}.et em{font-style:normal;font-size:12px;color:var(--gold);overflow-wrap:anywhere}
+.eic{display:flex;gap:2px}.eic svg{width:24px;height:24px;color:var(--gold)}
+.track.t2{gap:2px}.track.t2 i{height:8px}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -301,7 +307,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 {
 const RACES={Humano:'Sem habilidade especial.',Elfo:'+1 nas rolagens de fuga. Ganha 1 nível sempre que ajuda alguém a vencer um monstro.',Anão:'Carrega quantos itens Grandes quiser e pode ter até 6 cartas na mão.',Halfling:'Vende 1 item por turno pelo dobro do preço. Se falhar na primeira rolagem de fuga, descarta 1 carta e tenta de novo.'};
 const CLASSES={Nenhuma:'',Guerreiro:'Fúria: descarta até 3 cartas, +1 em combate por carta. Vence os empates.',Mago:'Feitiço de fuga: descarta até 3 cartas, +1 na fuga por carta. Encantar: descarta a mão inteira (mínimo 3) para encantar um monstro e levar o tesouro, sem ganhar nível.',Clérigo:'Ressurreição: troca compras abertas pelo topo do descarte, descartando 1 carta da mão por carta pega. Expulsão: descarta até 3 cartas, +3 cada contra mortos-vivos.',Ladrão:'Apunhalar: descarta 1 carta para dar −2 a um jogador em combate. Furtar: descarta 1 carta e rola o dado; com 4+ rouba um item pequeno, senão perde 1 nível.'};
-const THEME={Guerreiro:['#8e1b2b','#ffc83d','O Guerreiro'],Mago:['#3b2a8f','#9fe3ff','O Mago'],Clérigo:['#a87a22','#fff4cf','O Clérigo'],Ladrão:['#262833','#c9d1dc','O Ladrão'],Nenhuma:['#5e4128','#f3d9b1','Aventureiro sem classe']};
+const THEME={Bardo:['#7a3b1b','#ffd08a','O Bardo'],Ranger:['#24502c','#b9f27c','O Ranger'],Guerreiro:['#8e1b2b','#ffc83d','O Guerreiro'],Mago:['#3b2a8f','#9fe3ff','O Mago'],Clérigo:['#a87a22','#fff4cf','O Clérigo'],Ladrão:['#262833','#c9d1dc','O Ladrão'],Nenhuma:['#5e4128','#f3d9b1','Aventureiro sem classe']};
 const ICON={
 Guerreiro:'<path d="M32 4l6 7v30H26V11z"/><rect x="17" y="40" width="30" height="6" rx="3"/><rect x="29" y="46" width="6" height="10" rx="2"/><circle cx="32" cy="59" r="4"/><path d="M32 11v28" stroke="var(--hole)" stroke-width="2"/>',
 Mago:'<path d="M8 52q24-10 48 0-24 10-48 0z"/><path d="M17 50L33 10q3-6 8-2 5 4 2 7l-3-1 5 36q-13-4-28 0z"/><path d="M30 26l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="var(--hole)"/><circle cx="48" cy="20" r="2"/><circle cx="54" cy="32" r="1.5"/><circle cx="12" cy="30" r="1.5"/>',
@@ -316,6 +322,31 @@ Halfling:'<path d="M18 60q-6-20 4-34 6-10 16-8 12 2 10 16-2 10-6 16-2 10-24 10z"
 const MASKI={Mago:'mk-mago',Ladrão:'mk-ladrao',Clérigo:'mk-clerigo',Nenhuma:'mk-semclasse'};
 const ico=(k,c='')=>MASKI[k]?`<svg viewBox="0 0 64 64" aria-hidden="true" class="${c}"><rect width="64" height="64" fill="currentColor" mask="url(#${MASKI[k]})"/></svg>`:`<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" class="${c}">${ICON[k]||ICON.Nenhuma}</svg>`;
 const mainCls=p=>classes(p)[0]||'Nenhuma';
+const EXPS=[
+ {k:'m2',n:'Munchkin 2',t:'Unnatural Axe',races:['Orc'],classes:[]},
+ {k:'m3',n:'Munchkin 3',t:'Clerical Errors',races:['Gnomo'],classes:['Bardo']},
+ {k:'m4',n:'Munchkin 4',t:'The Need for Steed',races:[],classes:[],x:'montarias'},
+ {k:'m5',n:'Munchkin 5',t:'De-Ranged',races:[],classes:['Ranger'],x:'mais montarias'},
+ {k:'m6',n:'Munchkin 6',t:'Demented Dungeons',races:[],classes:[],x:'masmorras e portais'},
+ {k:'m7',n:'Munchkin 7',t:'Cheat With Both Hands',races:[],classes:[],x:'misturar outros Munchkins'},
+ {k:'m8',n:'Munchkin 8',t:'Half Horse, Will Travel',races:['Centauro','Homem-Lagarto'],classes:[],x:'Elite, Lendário e Ancião'}];
+Object.assign(RACES,{Orc:'Raça do Munchkin 2. Siga o texto da carta.',Gnomo:'Raça do Munchkin 3. Siga o texto da carta.',Centauro:'Pode usar dois calçados ao mesmo tempo.','Homem-Lagarto':'Pode soltar a cauda para escapar de monstros.'});
+Object.assign(CLASSES,{Bardo:'Classe do Munchkin 3. Siga o texto da carta.',Ranger:'Pode domar monstros e montar neles como montaria.'});
+Object.assign(ICON,{
+Orc:'<path d="M12 22q0-14 20-14t20 14v14q0 18-20 20-20-2-20-20z"/><path d="M20 30h9M35 30h9" stroke="var(--hole)" stroke-width="3" stroke-linecap="round"/><path d="M22 44l4 7 3-7zM42 44l-4 7-3-7z" fill="var(--hole)"/><path d="M4 22l8 4v8zM60 22l-8 4v8z"/>',
+Gnomo:'<path d="M32 2L18 34h28z"/><circle cx="32" cy="42" r="12"/><path d="M20 46q12 18 24 0-2 16-12 16t-12-16z"/><circle cx="27" cy="41" r="2" fill="var(--hole)"/><circle cx="37" cy="41" r="2" fill="var(--hole)"/>',
+Bardo:'<ellipse cx="24" cy="42" rx="16" ry="18"/><circle cx="24" cy="42" r="5" fill="var(--hole)"/><path d="M32 30L54 6l5 5-22 24z"/><path d="M52 4l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+Ranger:'<path d="M14 4q30 28 0 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 4v56" stroke="currentColor" stroke-width="2"/><path d="M8 32h44" stroke="currentColor" stroke-width="4"/><path d="M60 32l-12-7v14z"/><path d="M16 26l-8 6 8 6"/>',
+Centauro:'<circle cx="18" cy="10" r="6"/><path d="M12 18h12l2 18H12z"/><path d="M12 30h36q8 0 8 10v6h-6v14h-6V46H22v14h-6V46h-4z"/><path d="M56 36q6 4 4 14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
+'Homem-Lagarto':'<path d="M8 20q10-12 26-8l22 6q4 2 0 6l-20 4q-4 14 6 24 4 4-2 6-20-4-22-26-8-2-10-12z"/><circle cx="24" cy="16" r="2.5" fill="var(--hole)"/><path d="M40 52q14 0 20-12" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>'});
+const WIN=()=>S&&S.win?S.win:10;
+const expOn=()=>EXPS.filter(e=>(S.exp||[]).includes(e.k));
+const raceList=()=>['Humano','Elfo','Anão','Halfling',...expOn().flatMap(e=>e.races)];
+const classList=()=>['Nenhuma','Guerreiro','Mago','Clérigo','Ladrão',...expOn().flatMap(e=>e.classes)];
+function expBox(){const on=S.exp||[];return `<div class="card expc"><div class="exph">${g('livro')}<b>Expansões</b><small>Vitória no nível <b>${WIN()}</b></small></div>
+  <div class="expl">${EXPS.map(e=>`<button class="expb ${on.includes(e.k)?'on':''}" data-a="exp" data-k="${e.k}"><span class="ck">${on.includes(e.k)?'✓':''}</span><span class="et"><b>${e.n}</b><small>${e.t}</small><em>${[...e.races,...e.classes].length?'Novas: '+[...e.races,...e.classes].map(k=>k==='Nenhuma'?'':k).join(', '):''}${e.x?((e.races.length+e.classes.length)?' · ':'')+e.x:''} · até o nível 10</em></span><span class="eic">${[...e.races,...e.classes].map(k=>ico(k)).join('')}</span></button>`).join('')}
+  <button class="expb ${WIN()===20?'on':''}" data-a="epic"><span class="ck">${WIN()===20?'✓':''}</span><span class="et"><b>Regra Épica</b><small>Epic Munchkin</small><em>Jogo vai até o nível 20</em></span><span class="eic">${g('coroa')}</span></button></div>
+  <div class="irow"><span class="gl lb">${g('trofeu')}<small>Nível final</small></span><div class="step"><button data-a="winlv" data-d="-1" aria-label="Diminuir nível final">−</button><b class="val">${WIN()}</b><button data-a="winlv" data-d="1" aria-label="Aumentar nível final">+</button></div></div></div>`}
 const SLOTS=['Cabeça','Armadura','Calçado','1 Mão','2 Mãos','Outro'];
 const KEY='munchkin-placar-v1';
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -337,7 +368,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()
 let db=null,unsubs=[],RM={meta:null,pl:{}},syncedP={},syncedM='',pendR=false;
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>[...Array(4)].map(()=>CH[Math.floor(Math.random()*CH.length)]).join('');
-const metaOf=()=>({order:S.players.map(p=>p.id),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
+const metaOf=()=>({order:S.players.map(p=>p.id),exp:S.exp||[],win:WIN(),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
 const wq={};
 function put(path,data){wq[path]=(wq[path]||Promise.resolve()).then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{console.log('sync',e);toast('Erro ao salvar na sala')})}
 function sync(){
@@ -352,7 +383,7 @@ function applyRemote(){
   if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room')M=null;setTimeout(beat,0)}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
-  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];
+  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];if(Array.isArray(m.exp))S.exp=m.exp.filter(x=>typeof x==='string').slice(0,12);if(+m.win>=3&&+m.win<=40)S.win=+m.win;
   syncedP={};S.players.forEach(p=>syncedP[p.id]=JSON.stringify(p));syncedM=JSON.stringify(metaOf());
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&a.tagName==='INPUT'){pendR=true;return}
@@ -447,7 +478,7 @@ const gl=(k,c='')=>`<span class="gl ${c}">${g(k)}<small>${NM[k]}</small></span>`
 const off=b=>b?'':'disabled style="opacity:.45"';
 const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<section class="slide">','<section class="slide" aria-hidden="true" inert>');return c(a[a.length-1])+a.join('')+c(a[0])};
 function vMesa(){
-  const w=S.players.find(p=>p.level>=10);
+  const w=S.players.find(p=>p.level>=WIN());
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
@@ -461,7 +492,7 @@ function vMesa(){
         <button class="bd sx" data-a="pick" data-k="sex" data-id="${id}" aria-label="Trocar sexo">${p.sex==='M'?'♂':'♀'}</button></div></div>
       <button class="ren" data-a="edit" data-id="${id}" aria-label="Editar">${g('lapis')}</button></div>
     <div class="biglv"><button data-a="lv" data-id="${id}" data-d="-1" aria-label="Baixar nível">−</button><div class="n">${gl('coroa','mute')}<strong>${p.level}</strong></div><button data-a="lv" data-id="${id}" data-d="1" aria-label="Subir nível">+</button></div>
-    <div class="track">${[...Array(10)].map((_,i)=>`<i class="${i<p.level?'on':''}"></i>`).join('')}</div>
+    <div class="track ${WIN()>12?'t2':''}" style="grid-template-columns:repeat(${WIN()},minmax(0,1fr))">${[...Array(WIN())].map((_,i)=>`<i class="${i<p.level?'on':''}"></i>`).join('')}</div>
     <div class="st3">
       <div>${gl('raio','mute')}<strong>${str(p)}</strong></div>
       <div>${gl('bolsa','mute')}<div class="mini"><button data-a="gr" data-id="${id}" data-d="-1" aria-label="Diminuir itens">−</button><b>+${gear(p)}</b><button data-a="gr" data-id="${id}" data-d="1" aria-label="Aumentar itens">+</button></div></div>
@@ -488,7 +519,7 @@ function renderBS(){
     ${notes(p)}
     <div class="g2"><button class="danger" data-a="die" data-id="${id}" aria-label="Morreu: perde os itens">${g('cav')}</button><button class="danger" data-a="delp" data-id="${id}" aria-label="Remover jogador">${g('lixo')}</button></div>`;
   }else{
-    const list=M.k==='race'?Object.keys(RACES).map(k=>[k,ico(k),k]):M.k==='cls'?Object.keys(CLASSES).map(k=>[k,ico(k),k==='Nenhuma'?'Sem classe':k]):[['M','<span class="sxi">♂</span>','Homem'],['F','<span class="sxi">♀</span>','Mulher']];
+    const list=M.k==='race'?raceList().map(k=>[k,ico(k),k]):M.k==='cls'?classList().map(k=>[k,ico(k),k==='Nenhuma'?'Sem classe':k]):[['M','<span class="sxi">♂</span>','Homem'],['F','<span class="sxi">♀</span>','Mulher']];
     const cur=M.k==='race'?p.races[M.i]:M.k==='cls'?p.classes[M.i]:p.sex;
     h=`<div class="bsh"><b>${esc(p.name)}</b></div><div class="opts">${list.map(([v,ic,l])=>`<button data-a="set" data-v="${v}" class="${v===cur?'on':''}">${ic}${l}</button>`).join('')}</div>
     ${M.k!=='sex'&&(RACES[cur]||CLASSES[cur])?`<div class="note"><b>${esc(cur)}:</b> ${esc(RACES[cur]||CLASSES[cur])}</div>`:''}`;
@@ -563,6 +594,7 @@ function roomCard(inp){
   <div class="${site?'g3':'g2'}">${site?`<button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button>`:''}<button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div>
   <div class="onl"><small>Na sala agora</small><div class="onchips">${on.map(o=>`<span class="onc ${o.me?'me':''}"><i class="dot" style="background:${o.c}"></i>${esc(o.n)}${o.me?' (você)':''}</span>`).join('')||'<span class="onc">Só você por enquanto</span>'}</div></div>
   ${S.players.length?`<div class="onl"><small>Quem é você neste celular?</small><div class="onchips">${S.players.map(p=>`<button class="onc ${ME()===p.id?'me':''}" data-a="iam" data-id="${p.id}">${dot(p)}${esc(p.name)}</button>`).join('')}</div></div>`:''}
+  <div class="onl"><small>Expansões da sala · vitória no nível ${WIN()}</small><div class="onchips">${expOn().map(e=>`<span class="onc">${e.n}</span>`).join('')||'<span class="onc">Só o jogo básico</span>'}<button class="onc" data-a="tab" data-v="nova">${g('lapis','xs')} Mudar</button></div></div>
   <div class="rsw">${g('troca')}${join}</div><button data-a="mkroom" aria-label="Criar outra sala">${g('mais')} Criar outra sala</button></div>`;
 }
 function vResumo(){
@@ -582,6 +614,7 @@ function vNova(){
   <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b style="${o>=0?`background:${COLS[o%COLS.length]};border-color:${COLS[o%COLS.length]}`:''}">${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
   <div class="g2" style="margin-top:10px"><button data-a="pkall" aria-label="Marcar todos">${g('ok')}${g('ok')}</button><button data-a="pknone" aria-label="Limpar">${g('x')}</button></div>
+  ${expBox()}
   ${S.room?`<p class="vhint" style="margin-top:12px">A partida nova vai para a sala <b>${S.room}</b>.</p>`:`<label class="chk mkr"><input type="checkbox" id="mkr" data-c="mkr" ${S.mkr!==false?'checked':''}>Criar sala para todos jogarem juntos</label>`}
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
   ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
@@ -650,6 +683,9 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  exp(d){act(()=>{const a=new Set(S.exp||[]);a.has(d.k)?a.delete(d.k):a.add(d.k);S.exp=[...a]})},
+  epic(){act(()=>{S.win=WIN()===20?10:20})},
+  winlv(d){act(()=>{S.win=Math.max(3,Math.min(40,WIN()+ +d.d))})},
   iam(d){try{localStorage.setItem('pl-eu',d.id)}catch(e){}beat();renderBS();toast('Você é '+(P(d.id)?.name||''))},
   fs(){const d=document,el=d.documentElement;if(fsEl()){const x=d.exitFullscreen||d.webkitExitFullscreen;try{const p=x&&x.call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}return}
     const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return fsHelp();try{const p=rq.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>fsHelp())}catch(e){fsHelp()}},
@@ -687,7 +723,7 @@ const A={
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
   go(d){d.i!==undefined?go(+d.i):go(0,+d.d)},
   fight(d){S.cb.hero=d.id;if(S.cb.helper===d.id)S.cb.helper='';if(!S.cb.mons.length)S.cb.mons.push({name:'Monstro',level:1,mod:0,rew:1,tr:0});S.tab='combate';save();render();scrollTo(0,0)},
-  lv(d){act(()=>{const p=P(d.id);p.level=Math.max(1,Math.min(10,p.level+ +d.d));log(`${p.name} foi para o nível ${p.level}`);if(p.level===10)toast(`${p.name} chegou ao nível 10!`)})},
+  lv(d){act(()=>{const p=P(d.id);p.level=Math.max(1,Math.min(WIN(),p.level+ +d.d));log(`${p.name} foi para o nível ${p.level}`);if(p.level>=WIN())toast(`${p.name} chegou ao nível ${WIN()}!`)})},
   sex(d){act(()=>P(d.id).sex=d.v)},
   tmp(d){act(()=>P(d.id).tmp+= +d.d)},
   addp(){const n=$('np').value.trim()||`Jogador ${S.players.length+1}`;act(()=>{S.players.push(Object.assign(mk(n),{color:freeCol()}));S.cur=S.players.length-1})},
@@ -702,7 +738,7 @@ const A={
   delm(d){act(()=>S.cb.mons.splice(+d.i,1))},
   addm(){act(()=>{S.cb.mons.push({name:'Monstro',level:1,mod:0,rew:1,tr:0});S.cb.flee=null})},
   m2(d){act(()=>{const m=S.cb.mons[+d.i];m.rew=m.rew>1?1:2})},
-  victory(){const t=cbTotals();if(!t.win)return;act(()=>{const c=S.cb,lv=c.mons.reduce((s,m)=>s+m.rew,0);t.h.level=Math.min(10,t.h.level+lv);let msg=`${t.h.name} venceu: +${lv} nível(is)`;if(t.a&&has(t.a,'Elfo')){t.a.level=Math.min(10,t.a.level+1);msg+=`; ${t.a.name} (Elfo) +1 nível`}log(msg);toast(t.h.level>=10?`${t.h.name} chegou ao nível 10 e venceu!`:msg);t.h.tmp=0;if(t.a)t.a.tmp=0;Object.assign(c,{helper:'',hb:0,mb:0,mons:[],flee:null})})},
+  victory(){const t=cbTotals();if(!t.win)return;act(()=>{const c=S.cb,lv=c.mons.reduce((s,m)=>s+m.rew,0);t.h.level=Math.min(WIN(),t.h.level+lv);let msg=`${t.h.name} venceu: +${lv} nível(is)`;if(t.a&&has(t.a,'Elfo')){t.a.level=Math.min(WIN(),t.a.level+1);msg+=`; ${t.a.name} (Elfo) +1 nível`}log(msg);toast(t.h.level>=WIN()?`${t.h.name} chegou ao nível ${WIN()} e venceu!`:msg);t.h.tmp=0;if(t.a)t.a.tmp=0;Object.assign(c,{helper:'',hb:0,mb:0,mons:[],flee:null})})},
   flee(){const t=cbTotals();act(()=>{const b=has(t.h,'Elfo')?1:0;S.cb.flee=S.cb.mons.map((m,i)=>{const r=d6(),ok=r+b>=5;return `${i+1} · ${r}${b?'+1':''} ${ok?'✓':'✗'}`});if(has(t.h,'Halfling'))S.cb.flee.push('Halfling: ✗ → descarta 1 e rola de novo');log(`${t.h?.name||'?'} tentou fugir`)})},
   clearcb(){act(()=>{Object.assign(S.cb,{helper:'',hb:0,mb:0,mons:[],flee:null})})},
   qroll(){const r=d6();S.rolls.unshift(r);S.rolls=S.rolls.slice(0,30);save();const d=$('rdie');d.innerHTML=[...Array(9)].map((_,i)=>`<i class="${PIPS[r].includes(i)?'v':''}"></i>`).join('');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');$('rtx').textContent=`Tirou ${r}`;$('ro').classList.add('show');lr();clearTimeout(A.qt);A.qt=setTimeout(()=>$('ro').classList.remove('show'),1800);if(S.tab==='dado')render()},
@@ -757,16 +793,16 @@ function parseVoice(raw){
       ops.push(()=>{S.cb.hero=hero.id;S.cb.helper=help&&help.id!==hero.id?help.id:'';S.cb.flee=null});
       msgs.push(help?`${hero.name} + ${help.name} lutando`:`${hero.name} lutando`);S.tab='combate';return}
     if(nm.length){const p=nm[0].p;let did=false;
-      let m=c.match(/\b(sobe|subiu|sobem|subir|ganha|ganhou|mais) (?:(\d+) )?(?:de )?nive/);if(m){const v=+(m[2]||1);ops.push(()=>{p.level=Math.min(10,p.level+v)});msgs.push(`${p.name} +${v} nível`);did=true}
+      let m=c.match(/\b(sobe|subiu|sobem|subir|ganha|ganhou|mais) (?:(\d+) )?(?:de )?nive/);if(m){const v=+(m[2]||1);ops.push(()=>{p.level=Math.min(WIN(),p.level+v)});msgs.push(`${p.name} +${v} nível`);did=true}
       else if((m=c.match(/\b(desce|desceu|descer|perde|perdeu|caiu|menos) (?:(\d+) )?(?:de )?nive/))){const v=+(m[2]||1);ops.push(()=>{p.level=Math.max(1,p.level-v)});msgs.push(`${p.name} −${v} nível`);did=true}
-      else if((m=c.match(/nivel (\d+)/))){const v=Math.max(1,Math.min(10,+m[1]));ops.push(()=>{p.level=v});msgs.push(`${p.name} nível ${v}`);did=true}
+      else if((m=c.match(/nivel (\d+)/))){const v=Math.max(1,Math.min(WIN(),+m[1]));ops.push(()=>{p.level=v});msgs.push(`${p.name} nível ${v}`);did=true}
       if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:item|itens|equip|arma)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.gear=(p.gear||0)+v});msgs.push(`${p.name} itens ${sg(v)}`);did=true}
       else if((m=c.match(/\b(?:item|itens) (?:em |de |com )?(\d+)/)||c.match(/\b(?:tem|com|esta com) (\d+) (?:de )?(?:item|itens)/))){const v=+m[1];ops.push(()=>{p.gear=v});msgs.push(`${p.name} itens +${v}`);did=true}
       if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:modific|bonus|pocao)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`);did=true}
       if(/\bmorreu\b/.test(c)){ops.push(()=>{p.items=[];p.gear=0;p.tmp=0});msgs.push(`${p.name} morreu`);did=true}
-      const r=(c.match(/\b(humano|elfo|anao|halfling)\b/)||[])[1];if(r){const R2={humano:'Humano',elfo:'Elfo',anao:'Anão',halfling:'Halfling'}[r];ops.push(()=>{p.races[0]=R2});msgs.push(`${p.name} ${R2}`);did=true}
-      const k=(c.match(/\b(guerreir[oa]|mag[oa]|cleriga?o?|clerigo|ladra[oa]?|ladrao|sem classe)\b/)||[])[1];
-      if(k){const K2=/guerr/.test(k)?'Guerreiro':/mag/.test(k)?'Mago':/cler/.test(k)?'Clérigo':/ladr/.test(k)?'Ladrão':'Nenhuma';ops.push(()=>{p.classes[0]=K2});msgs.push(`${p.name} ${K2==='Nenhuma'?'sem classe':K2}`);did=true}
+      const r=(c.match(/\b(humano|elfo|anao|halfling|orc|gnomo|centauro|lagarto|homem lagarto|homem-lagarto)\b/)||[])[1];if(r){const R2={humano:'Humano',elfo:'Elfo',anao:'Anão',halfling:'Halfling',orc:'Orc',gnomo:'Gnomo',centauro:'Centauro',lagarto:'Homem-Lagarto','homem lagarto':'Homem-Lagarto','homem-lagarto':'Homem-Lagarto'}[r];ops.push(()=>{p.races[0]=R2});msgs.push(`${p.name} ${R2}`);did=true}
+      const k=(c.match(/\b(guerreir[oa]|mag[oa]|cleriga?o?|clerigo|ladra[oa]?|ladrao|bard[oa]|ranger|sem classe)\b/)||[])[1];
+      if(k){const K2=/bard/.test(k)?'Bardo':/ranger/.test(k)?'Ranger':/guerr/.test(k)?'Guerreiro':/mag/.test(k)?'Mago':/cler/.test(k)?'Clérigo':/ladr/.test(k)?'Ladrão':'Nenhuma';ops.push(()=>{p.classes[0]=K2});msgs.push(`${p.name} ${K2==='Nenhuma'?'sem classe':K2}`);did=true}
       if(!did&&/\b(mais|menos) (\d+)\b/.test(c)){m=c.match(/\b(mais|menos) (\d+)/);const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`)}
     }
   });
