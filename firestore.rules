@@ -2,14 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Cada sala é um documento com código de 4 letras/números.
+    // "RANK" guarda o ranking da turma: o site só pode ler e registrar partidas novas.
     match /salas/{sala} {
-      allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+      allow read: if sala.matches('^[A-Z0-9]{4}$');
+      allow write: if sala.matches('^[A-Z0-9]{4}$') && sala != 'RANK';
       match /jog/{jogador} {
-        allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+        allow read: if sala.matches('^[A-Z0-9]{4}$');
+        allow create: if sala.matches('^[A-Z0-9]{4}$');
+        allow update, delete: if sala.matches('^[A-Z0-9]{4}$') && sala != 'RANK';
       }
       // Quem está conectado na sala agora.
       match /on/{aparelho} {
-        allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+        allow read, write: if sala.matches('^[A-Z0-9]{4}$') && sala != 'RANK';
       }
     }
     // Nada fora de /salas pode ser lido ou gravado.
