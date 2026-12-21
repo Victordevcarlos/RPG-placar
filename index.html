@@ -209,6 +209,13 @@ nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 .fing span{position:absolute;left:50%;top:-38px;transform:translateX(-50%);white-space:nowrap;font:800 20px Nunito,sans-serif;color:currentColor;text-shadow:0 2px 4px #000;z-index:1}
 .fing.win span{top:-30px;font-size:14px}
+.mic{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--gold);color:#2a0a10;z-index:7;box-shadow:0 6px 18px #000a;padding:0}
+.mic .i{width:30px;height:30px}.mic.on{background:var(--bad);color:#fff;animation:pul 1.2s infinite}
+.vp{position:fixed;left:10px;right:84px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:620px;background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:12px;z-index:7;display:none;gap:8px;box-shadow:0 8px 24px #000c}
+.vp.show{display:grid}.vph{display:flex;justify-content:space-between;align-items:center;color:var(--gold)}.vph .x{width:40px;min-height:40px}
+.vtx{font-size:17px;min-height:24px;color:var(--ink);font-style:italic}.vres{font-weight:800;font-size:15px}.vres.ok{color:var(--ok)}.vres.no{color:var(--bad)}
+.vhint{margin:0;font-size:12px;color:var(--mute)}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -261,6 +268,11 @@ nav button.on{background:var(--red);color:var(--gold)}
 </nav>
 <div class="modal" id="modal"><div><p id="mtxt"></p><div class="g2" style="padding:0;border:0;background:none"><button data-a="mno">Cancelar</button><button class="danger" data-a="myes">Confirmar</button></div></div></div>
 <div class="toast" id="toast"></div>
+<button class="mic" id="mic" data-a="mic" aria-label="Falar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+<div class="vp" id="vp"><div class="vph"><b id="vst">Toque no microfone ou digite</b><button class="x" data-a="vclose" aria-label="Fechar">✕</button></div>
+<div class="vtx" id="vtx"></div><div class="vres" id="vres"></div>
+<div class="newp" style="margin:0"><input id="vin" placeholder="monstro nível 10 mais 5" aria-label="Comando"><button class="gold" data-a="vsend" aria-label="Enviar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<p class="vhint">Ex.: “monstro nível 10 mais 5” · “Thiago e Jilto lutando” · “Victor sobe 1 nível” · “Emylly mais 3 de item” · “vitória”</p></div>
 <div class="bs" id="bs" data-a="bsclose"><div class="bsin" id="bsin" data-a="noop"></div></div>
 <div class="tap" id="tap"><div class="tapmsg" id="tapmsg">☝ ☝ ☝</div><button class="tapx" data-a="tapclose" aria-label="Fechar">✕</button><div id="tapzone" class="tapzone"></div><div class="tappanel" id="tappanel"></div></div>
 <div class="ro" id="ro" data-a="rclose"><div><div class="die" id="rdie"></div><p id="rtx"></p></div></div>
@@ -583,6 +595,9 @@ function tapPanel(){const pn=$('tappanel');pn.className='tappanel show';$('tapms
  z.addEventListener('pointerdown',add);z.addEventListener('pointermove',mv);['pointerup','pointercancel','pointerleave'].forEach(x=>z.addEventListener(x,rm));
  z.addEventListener('contextmenu',e=>e.preventDefault())}
 const A={
+  mic(){vOn?vStop():vStart()},
+  vsend(){const e=$('vin');const t=e.value;if(!t.trim())return;e.value='';vHandle(t)},
+  vclose(){vStop();vOpen=false;vUI()},
   ver(d){S.cur=+d.i;S.tab='mesa';save();render();scrollTo(0,0)},
   pick(d){M={k:d.k,id:d.id,i:+d.i||0};renderBS()},
   edit(d){M={k:'edit',id:d.id};renderBS()},
@@ -644,7 +659,78 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d.c)retu
   const p=P(d.id);if(!p)return;
   act(()=>{if(d.c==='name')p.name=t.value.trim()||p.name;else if(d.c==='race')p.races[+d.i]=t.value;else if(d.c==='cls')p.classes[+d.i]=t.value;else if(d.c==='half')p.half=t.checked;else if(d.c==='sup')p.sup=t.checked;else if(d.c==='on')p.items[+d.i].on=t.checked})});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.ed){if(d.open)S.ed=d.dataset.ed;else if(S.ed===d.dataset.ed)S.ed=null;save()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='np')A.addp();if(e.key==='Enter'&&e.target.id==='rn')A.addr()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vin')A.vsend();if(e.key==='Enter'&&e.target.id==='np')A.addp();if(e.key==='Enter'&&e.target.id==='rn')A.addr()});
+/* ---------- voz: fala vira comandos ---------- */
+const NUMW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20};
+const vnorm=t=>' '+String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\+/g,' mais ').replace(/(^|\s)-\s*(?=\d)/g,' menos ').replace(/\b(um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte)\b/g,w=>NUMW[w]).replace(/\s+/g,' ')+' ';
+function osa(a,b){const d=[...Array(a.length+1)].map((_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function vNames(c){const words=c.trim().split(' '),out=[];
+  words.forEach((w,wi)=>{if(w.length<3)return;let best=null,bd=9;
+    S.players.forEach(p=>{const n=vnorm(p.name).trim().split(' ')[0];const d=n===w?0:osa(n,w);const lim=n.length<=4?1:2;if(d<=lim&&d<bd){bd=d;best=p}});
+    if(best&&!out.some(o=>o.p===best))out.push({p:best,wi})});return out}
+const sgn=(w,n)=>(w==='menos'?-1:1)*n;
+function parseVoice(raw){
+  const t=vnorm(raw),msgs=[],ops=[];let after=null;
+  const parts=t.split(/[.;,!?]|\s(?=monstro\b)|\se\s(?=(?:o |a |os |as )?(?:jogador|heroi|herois|vitoria|fug|limpa))/).map(x=>' '+x.trim()+' ').filter(x=>x.trim());
+  const clauses=[];parts.forEach(c=>{if(/lut|ajud|combat|batalh|enfrent/.test(c)||/monstr/.test(c))clauses.push(c);else{const bits=c.trim().split(/\se\s/),acc=[];bits.forEach((x,i)=>{if(i&&vNames(' '+x.split(' ')[0]+' ').length)acc.push(x);else if(acc.length)acc[acc.length-1]+=' e '+x;else acc.push(x)});acc.forEach(x=>x.trim()&&clauses.push(' '+x.trim()+' '))}});
+  clauses.forEach(c=>{
+    if(/\b(vitoria|venceu|vencemos|ganhou a luta|matou|mataram)\b/.test(c)){after='victory';return}
+    if(/\b(fugir|fuga|fugiu|fogem|correr)\b/.test(c)){after='flee';return}
+    if(/limpa/.test(c)&&/combat|luta|tudo|monstr/.test(c)){ops.push(()=>{Object.assign(S.cb,{helper:'',hb:0,mons:[],flee:null})});msgs.push('Combate limpo');return}
+    if(/monstr/.test(c)){
+      const lv=(c.match(/nivel (\d+)/)||c.match(/monstros? (?:de )?(\d+)/)||[])[1];
+      const md=c.match(/\b(mais|menos) (\d+)/);const rew=/vale 2|da 2 nive|2 niveis/.test(c)?2:1;
+      if(lv||md){const m={name:'Monstro',level:Math.max(1,+(lv||1)),mod:md?sgn(md[1],+md[2]):0,rew,tr:0};
+        ops.push(()=>{S.cb.mons.push(m);S.cb.flee=null});msgs.push(`Monstro ${m.level}${m.mod?' '+sg(m.mod):''}`);S.tab='combate'}
+      const rest=c.replace(/^.*?monstro[^]*?(?:modificacao|nivel \d+|monstro \d+)/,'');
+      const nm=vNames(rest);if(nm.length&&/lut|ajud|combat|batalh|enfrent/.test(rest))c=rest;else return;
+    }
+    if(/\bherois?\b/.test(c)){const md=c.match(/\b(mais|menos) (\d+)/);if(md){const v=sgn(md[1],+md[2]);ops.push(()=>{S.cb.hb+=v});msgs.push(`Heróis ${sg(v)}`);return}}
+    const nm=vNames(c);
+    if(/lut|ajud|combat|batalh|enfrent/.test(c)&&nm.length){
+      let hero=nm[0].p,help=nm[1]?.p||null;
+      const ai=c.split(' ').filter(Boolean).findIndex(w=>/^ajudand/.test(w));
+      if(ai>=0&&nm.length>1){const before=nm.filter(x=>x.wi<ai);if(before.length===1&&nm.some(x=>x.wi>ai)){help=before[0].p;hero=nm.find(x=>x!==before[0]).p}}
+      ops.push(()=>{S.cb.hero=hero.id;S.cb.helper=help&&help.id!==hero.id?help.id:'';S.cb.flee=null});
+      msgs.push(help?`${hero.name} + ${help.name} lutando`:`${hero.name} lutando`);S.tab='combate';return}
+    if(nm.length){const p=nm[0].p;let did=false;
+      let m=c.match(/\b(sobe|subiu|sobem|ganha|ganhou|mais) (\d+)? ?nive/);if(m){const v=+(m[2]||1);ops.push(()=>{p.level=Math.min(10,p.level+v)});msgs.push(`${p.name} +${v} nível`);did=true}
+      else if((m=c.match(/\b(desce|desceu|perde|perdeu|caiu|menos) (\d+)? ?nive/))){const v=+(m[2]||1);ops.push(()=>{p.level=Math.max(1,p.level-v)});msgs.push(`${p.name} −${v} nível`);did=true}
+      else if((m=c.match(/nivel (\d+)/))){const v=Math.max(1,Math.min(10,+m[1]));ops.push(()=>{p.level=v});msgs.push(`${p.name} nível ${v}`);did=true}
+      if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:item|itens|equip|arma)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.gear=(p.gear||0)+v});msgs.push(`${p.name} itens ${sg(v)}`);did=true}
+      else if((m=c.match(/\b(?:item|itens) (?:em |de )?(\d+)/))){const v=+m[1];ops.push(()=>{p.gear=v});msgs.push(`${p.name} itens +${v}`);did=true}
+      if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:modific|bonus|pocao)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`);did=true}
+      if(/\bmorreu\b/.test(c)){ops.push(()=>{p.items=[];p.gear=0;p.tmp=0});msgs.push(`${p.name} morreu`);did=true}
+      const r=(c.match(/\b(humano|elfo|anao|halfling)\b/)||[])[1];if(r){const R2={humano:'Humano',elfo:'Elfo',anao:'Anão',halfling:'Halfling'}[r];ops.push(()=>{p.races[0]=R2});msgs.push(`${p.name} ${R2}`);did=true}
+      const k=(c.match(/\b(guerreir[oa]|mag[oa]|cleriga?o?|clerigo|ladra[oa]?|ladrao|sem classe)\b/)||[])[1];
+      if(k){const K2=/guerr/.test(k)?'Guerreiro':/mag/.test(k)?'Mago':/cler/.test(k)?'Clérigo':/ladr/.test(k)?'Ladrão':'Nenhuma';ops.push(()=>{p.classes[0]=K2});msgs.push(`${p.name} ${K2==='Nenhuma'?'sem classe':K2}`);did=true}
+      if(!did&&/\b(mais|menos) (\d+)\b/.test(c)){m=c.match(/\b(mais|menos) (\d+)/);const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`)}
+    }
+  });
+  if(ops.length)act(()=>ops.forEach(f=>f()));
+  if(after==='victory'){const t2=cbTotals();if(t2.win){A.victory();msgs.push('Vitória')}else msgs.push('Ainda não dá para vencer')}
+  if(after==='flee'&&S.cb.mons.length){A.flee();msgs.push('Fuga rolada')}
+  if(ops.length||after){render()}
+  return msgs;
+}
+let dict=null,rec=null,vOn=false,vOpen=false;
+const SRx=window.SpeechRecognition||window.webkitSpeechRecognition;
+(async()=>{try{if(window.claude&&window.claude.use){dict=await window.claude.use('dictation');if(dict){
+  dict.onPartial(({text})=>vInterim(text));dict.onFinal(({text})=>vHandle(text));dict.onState(({state})=>{if(state==='idle'&&vOn){vOn=false;vUI()}})}}}catch(e){dict=null}})();
+function vInterim(t){const e=$('vtx');if(e)e.textContent=t||''}
+function vHandle(t){if(!t||!t.trim())return;vInterim(t);const r=parseVoice(t);const e=$('vres');e.textContent=r.length?r.join(' · '):'Não entendi: '+t;e.className='vres '+(r.length?'ok':'no');if(r.length&&!vOpen)toast(r.join(' · '))}
+function vUI(){const m=$('mic'),p=$('vp');if(!m)return;m.classList.toggle('on',vOn);p.classList.toggle('show',vOpen);$('vst').textContent=vOn?'Ouvindo…':'Toque no microfone ou digite'}
+function mkRec(){const r=new SRx();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const tx=e.results[i][0].transcript;if(e.results[i].isFinal)vHandle(tx);else it+=tx}if(it)vInterim(it)};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){vOn=false;vUI();toast('Microfone indisponível: digite o comando')}};
+  r.onend=()=>{if(vOn){try{r.start()}catch(e){}}else vUI()};return r}
+function vStart(){vOpen=true;vOn=true;vUI();
+  if(dict){dict.start().catch(()=>{vOn=false;vUI();toast('Microfone não liberado: digite o comando')});return}
+  if(SRx){try{rec=rec||mkRec();rec.start()}catch(e){}return}
+  vOn=false;vUI();toast('Este navegador não tem voz: digite o comando');setTimeout(()=>$('vin')?.focus(),50)}
+function vStop(){vOn=false;try{dict?dict.stop().catch(()=>{}):rec&&rec.stop()}catch(e){}vUI()}
+
 function start(data){
   let s=data&&data.players?data:null;
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
