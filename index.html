@@ -539,8 +539,6 @@ function vMesa(){
     <div class="quick q2">${[1,2,3,5].map(n=>`<button data-a="gr" data-id="${id}" data-d="${n}" aria-label="Itens +${n}">${g('bolsa','xs')}+${n}</button>`).join('')}<button data-a="gr" data-id="${id}" data-d="0" class="danger" aria-label="Zerar itens">${g('zerar')}</button></div>
     <div class="pad"><button class="gold wide" data-a="fight" data-id="${id}" aria-label="Lutar">${g('luta')}</button></div>
     </div></section>`}))}</div></div>`+
-  `<div class="newp" style="margin-top:14px"><input id="np" placeholder="Nome" maxlength="24" aria-label="Nome do novo jogador"><button class="gold" data-a="addp" aria-label="Adicionar jogador">${g('mais')}</button></div>`+
-  `<div class="g2" style="margin-top:10px"><button data-a="lvall" aria-label="Todos no nível 1">${g('zerar')}${g('coroa')}</button><button class="gold" data-a="nova" aria-label="Nova partida">${g('novo')}</button></div>`+
   (S.log.length?`<div class="sec2">${g('hist')}</div><ul class="log">${S.log.slice(0,8).map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'');
 }
 let M=null;
@@ -655,7 +653,7 @@ function vNova(){
   ${expBox()}
   ${S.room?`<p class="vhint" style="margin-top:12px">A partida nova vai para a sala <b>${S.room}</b>.</p>`:`<label class="chk mkr"><input type="checkbox" id="mkr" data-c="mkr" ${S.mkr!==false?'checked':''}>Criar sala para todos jogarem juntos</label>`}
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
-  ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
+  ${S.players.length?`<div class="g2" style="margin-top:8px"><button data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')} Voltar</button><button data-a="lvall" aria-label="Todos no nível 1" style="white-space:nowrap;font-size:14px">${g('zerar')} Zerar placar</button></div>`:''}`;
 }
 function lr(){const e=$('lr');if(!e)return;const h=`<button class="dicebtn roomb ${S.room?'conn':''}" data-a="roomsheet" aria-label="${S.room?'Sala conectada, '+onList().length+' pessoas':'Sala'}">${g('wifi')}${S.room?`<span class="dbadge rbadge">${onList().length}</span>`:''}</button>`;
   const db=$('dbadge');if(db){const v=S.rolls.length?String(S.rolls[0]):'';if(db.textContent!==v)db.textContent=v;db.style.display=v?'':'none'}if(e._h!==h){e._h=h;e.innerHTML=h}}
