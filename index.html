@@ -321,7 +321,7 @@ const metaOf=()=>({order:S.players.map(p=>p.id),cb:S.cb,log:S.log.slice(0,30),ro
 const wq={};
 function put(path,data){wq[path]=(wq[path]||Promise.resolve()).then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{console.log('sync',e);toast('Erro ao salvar na sala')})}
 function sync(){
-  if(!db||!S.room)return;const base='salas/'+S.room;
+  if(!db||!S.room||!RM.ready)return;const base='salas/'+S.room;
   S.players.forEach(p=>{const j=JSON.stringify(p);if(syncedP[p.id]!==j){syncedP[p.id]=j;put(base+'/jog/'+p.id,JSON.parse(j))}});
   Object.keys(syncedP).forEach(id=>{if(!P(id)){delete syncedP[id];put(base+'/jog/'+id,null)}});
   const m=metaOf(),mj=JSON.stringify(m);if(syncedM!==mj){syncedM=mj;put(base,JSON.parse(mj))}
@@ -329,6 +329,7 @@ function sync(){
 function applyRemote(){
   const m=RM.meta;if(!m)return;
   if(m.order?.length&&!m.order.some(id=>RM.pl[id]))return;
+  if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';M=null}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
   S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];
@@ -343,14 +344,14 @@ function joinRoom(code,create){
   if(!db){toast('Salas indisponíveis: configure o config.js');return}
   unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';
   S.room=code;try{history.replaceState(null,'',location.pathname+'?sala='+code)}catch(e){}
-  if(create){sync();toast('Sala '+code+' criada')}
+  if(create){RM.ready=true;sync();toast('Sala '+code+' criada')}
   const base='salas/'+code;let seen=false;
   const tm=setTimeout(()=>{if(!seen&&S.room===code)toast('Conectando à sala…')},10000);
   unsubs.push(db.doc(base).onSnapshot(s=>{
     if(s.exists){seen=true;clearTimeout(tm);RM.meta=s.data();applyRemote()}
     else if(!s.metadata?.fromCache&&!create){clearTimeout(tm);toast('Sala '+code+' não encontrada');leaveRoom()}
-  },e=>{clearTimeout(tm);toast('Sem acesso à sala')}));
-  unsubs.push(db.collection(base+'/jog').onSnapshot(q=>{RM.pl={};q.docs.forEach(d=>RM.pl[d.id]=d.data());applyRemote()},e=>{}));
+  },e=>{clearTimeout(tm);console.log('sala',e);toast('Sem acesso à sala: '+(e&&e.code||'erro'))}));
+  unsubs.push(db.collection(base+'/jog').onSnapshot(q=>{RM.pl={};q.docs.forEach(d=>RM.pl[d.id]=d.data());applyRemote()},e=>{console.log('jog',e)}));
   save();render();
 }
 async function fbInit(){
