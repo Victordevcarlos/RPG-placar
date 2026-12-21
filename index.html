@@ -245,6 +245,7 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .turnbar button{min-height:40px;font-size:14px;flex:none}.turnbar.mine{background:color-mix(in srgb,var(--pc) 22%,var(--panel));animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 14px var(--pc)}}
 .top2 h2 .tico{width:20px;height:20px;color:var(--ta)}.voce{font:800 12px Nunito;background:var(--ta);color:#1a0a10;border-radius:8px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.lastd{min-height:36px;padding:0 8px;background:#7a0f21;gap:4px;color:var(--gold)}.lastd .i{width:18px;height:18px}.lastd b{font:800 24px/1 'Grenze Gotisch',serif}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -482,6 +483,7 @@ wifi:'<path d="M2 9a15 15 0 0120 0M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><c
 copia:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
 enviar:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>',
 troca:'<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+dado:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
 lapis:'<path d="M4 20h4L20 8l-4-4L4 16zM14 6l4 4"/>',
 hist:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/>',
 volta:'<path d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/>'
@@ -635,7 +637,7 @@ function vNova(){
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
   ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
 }
-function lr(){const e=$('lr');if(!e)return;const h=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}<span class="rcn">${g('ajuda','xs')}${onList().length}</span></button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
+function lr(){const e=$('lr');if(!e)return;const h=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}<span class="rcn">${g('ajuda','xs')}${onList().length}</span></button>`:'')+(S.rolls.length?`<button class="lastd" data-a="qroll" aria-label="Último dado: ${S.rolls[0]}. Toque para rolar">${g('dado')}<b>${S.rolls[0]}</b></button>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
 function render(){lr();setTimeout(renderBS,0);
   const app=$('app'),html={resumo:vResumo,nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
   if(window.morphdom&&app.firstChild&&app.dataset.tab===S.tab){const nx=document.createElement('main');nx.innerHTML=html;
