@@ -272,7 +272,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <div class="vp" id="vp"><div class="vph"><b id="vst">Toque no microfone ou digite</b><button class="x" data-a="vclose" aria-label="Fechar">✕</button></div>
 <div class="vtx" id="vtx"></div><div class="vres" id="vres"></div>
 <div class="newp" style="margin:0"><input id="vin" placeholder="monstro nível 10 mais 5" aria-label="Comando"><button class="gold" data-a="vsend" aria-label="Enviar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-<p class="vhint">Ex.: “monstro nível 10 mais 5” · “Thiago e Jilto lutando” · “Victor sobe 1 nível” · “Emylly mais 3 de item” · “vitória”</p></div>
+<p class="vhint">Ex.: “monstro nível 10 mais 5” · “Thiago e Jilto lutando” · “Victor sobe 1 nível” · “Emylly mais 3 de item” · “Kaio mais 2” · “vitória” · “fugir”</p></div>
 <div class="bs" id="bs" data-a="bsclose"><div class="bsin" id="bsin" data-a="noop"></div></div>
 <div class="tap" id="tap"><div class="tapmsg" id="tapmsg">☝ ☝ ☝</div><button class="tapx" data-a="tapclose" aria-label="Fechar">✕</button><div id="tapzone" class="tapzone"></div><div class="tappanel" id="tappanel"></div></div>
 <div class="ro" id="ro" data-a="rclose"><div><div class="die" id="rdie"></div><p id="rtx"></p></div></div>
@@ -673,33 +673,36 @@ const sgn=(w,n)=>(w==='menos'?-1:1)*n;
 function parseVoice(raw){
   const t=vnorm(raw),msgs=[],ops=[];let after=null;
   const parts=t.split(/[.;,!?]|\s(?=monstro\b)|\se\s(?=(?:o |a |os |as )?(?:jogador|heroi|herois|vitoria|fug|limpa))/).map(x=>' '+x.trim()+' ').filter(x=>x.trim());
-  const clauses=[];parts.forEach(c=>{if(/lut|ajud|combat|batalh|enfrent/.test(c)||/monstr/.test(c))clauses.push(c);else{const bits=c.trim().split(/\se\s/),acc=[];bits.forEach((x,i)=>{if(i&&vNames(' '+x.split(' ')[0]+' ').length)acc.push(x);else if(acc.length)acc[acc.length-1]+=' e '+x;else acc.push(x)});acc.forEach(x=>x.trim()&&clauses.push(' '+x.trim()+' '))}});
+  const clauses=[];parts.forEach(c=>{if(/lut|ajud|combat|batalh|enfrent|contra/.test(c)||/monstr/.test(c))clauses.push(c);else{const bits=c.trim().split(/\se\s/),acc=[];bits.forEach((x,i)=>{if(i&&vNames(' '+x.split(' ')[0]+' ').length)acc.push(x);else if(acc.length)acc[acc.length-1]+=' e '+x;else acc.push(x)});acc.forEach(x=>x.trim()&&clauses.push(' '+x.trim()+' '))}});
   clauses.forEach(c=>{
-    if(/\b(vitoria|venceu|vencemos|ganhou a luta|matou|mataram)\b/.test(c)){after='victory';return}
+    if(/\b(vitoria|venceu|vencemos|venci|ganhamos|ganhou a luta|matou|matamos|mataram|matei)\b/.test(c)){after='victory';return}
     if(/\b(fugir|fuga|fugiu|fogem|correr)\b/.test(c)){after='flee';return}
     if(/limpa/.test(c)&&/combat|luta|tudo|monstr/.test(c)){ops.push(()=>{Object.assign(S.cb,{helper:'',hb:0,mons:[],flee:null})});msgs.push('Combate limpo');return}
     if(/monstr/.test(c)){
       const lv=(c.match(/nivel (\d+)/)||c.match(/monstros? (?:de )?(\d+)/)||[])[1];
       const md=c.match(/\b(mais|menos) (\d+)/);const rew=/vale 2|da 2 nive|2 niveis/.test(c)?2:1;
-      if(lv||md){const m={name:'Monstro',level:Math.max(1,+(lv||1)),mod:md?sgn(md[1],+md[2]):0,rew,tr:0};
-        ops.push(()=>{S.cb.mons.push(m);S.cb.flee=null});msgs.push(`Monstro ${m.level}${m.mod?' '+sg(m.mod):''}`);S.tab='combate'}
+      const qty=Math.min(6,+((c.match(/(\d+) monstros/)||[])[1]||1));
+      if(!lv&&md&&S.cb.mons.length){const v=sgn(md[1],+md[2]);ops.push(()=>{const m=S.cb.mons[S.cb.mons.length-1];m.mod=(m.mod||0)+v});msgs.push(`Último monstro ${sg(v)}`);S.tab='combate'}
+      else if(lv||md){const m={name:'Monstro',level:Math.max(1,+(lv||1)),mod:md?sgn(md[1],+md[2]):0,rew,tr:0};
+        ops.push(()=>{for(let q=0;q<qty;q++)S.cb.mons.push({...m});S.cb.flee=null});msgs.push(`${qty>1?qty+'× ':''}Monstro ${m.level}${m.mod?' '+sg(m.mod):''}${rew>1?' (vale 2)':''}`);S.tab='combate'}
       const rest=c.replace(/^.*?monstro[^]*?(?:modificacao|nivel \d+|monstro \d+)/,'');
-      const nm=vNames(rest);if(nm.length&&/lut|ajud|combat|batalh|enfrent/.test(rest))c=rest;else return;
+      const nm=vNames(rest);if(nm.length&&/lut|ajud|combat|batalh|enfrent|contra/.test(rest))c=rest;else return;
     }
     if(/\bherois?\b/.test(c)){const md=c.match(/\b(mais|menos) (\d+)/);if(md){const v=sgn(md[1],+md[2]);ops.push(()=>{S.cb.hb+=v});msgs.push(`Heróis ${sg(v)}`);return}}
     const nm=vNames(c);
-    if(/lut|ajud|combat|batalh|enfrent/.test(c)&&nm.length){
+    if(/lut|ajud|combat|batalh|enfrent|contra/.test(c)&&nm.length){
       let hero=nm[0].p,help=nm[1]?.p||null;
-      const ai=c.split(' ').filter(Boolean).findIndex(w=>/^ajudand/.test(w));
-      if(ai>=0&&nm.length>1){const before=nm.filter(x=>x.wi<ai);if(before.length===1&&nm.some(x=>x.wi>ai)){help=before[0].p;hero=nm.find(x=>x!==before[0]).p}}
+      const ws=c.split(' ').filter(Boolean),ai=ws.findIndex(w=>/^ajud/.test(w));
+      if(ai>=0&&nm.length>1&&/com (a )?ajuda d/.test(c)){const aft=nm.find(x=>x.wi>ai);if(aft){help=aft.p;hero=nm.find(x=>x!==aft).p}}
+      else if(ai>=0&&nm.length>1){const before=nm.filter(x=>x.wi<ai);if(before.length===1&&nm.some(x=>x.wi>ai)){help=before[0].p;hero=nm.find(x=>x!==before[0]).p}}
       ops.push(()=>{S.cb.hero=hero.id;S.cb.helper=help&&help.id!==hero.id?help.id:'';S.cb.flee=null});
       msgs.push(help?`${hero.name} + ${help.name} lutando`:`${hero.name} lutando`);S.tab='combate';return}
     if(nm.length){const p=nm[0].p;let did=false;
-      let m=c.match(/\b(sobe|subiu|sobem|ganha|ganhou|mais) (\d+)? ?nive/);if(m){const v=+(m[2]||1);ops.push(()=>{p.level=Math.min(10,p.level+v)});msgs.push(`${p.name} +${v} nível`);did=true}
-      else if((m=c.match(/\b(desce|desceu|perde|perdeu|caiu|menos) (\d+)? ?nive/))){const v=+(m[2]||1);ops.push(()=>{p.level=Math.max(1,p.level-v)});msgs.push(`${p.name} −${v} nível`);did=true}
+      let m=c.match(/\b(sobe|subiu|sobem|subir|ganha|ganhou|mais) (?:(\d+) )?(?:de )?nive/);if(m){const v=+(m[2]||1);ops.push(()=>{p.level=Math.min(10,p.level+v)});msgs.push(`${p.name} +${v} nível`);did=true}
+      else if((m=c.match(/\b(desce|desceu|descer|perde|perdeu|caiu|menos) (?:(\d+) )?(?:de )?nive/))){const v=+(m[2]||1);ops.push(()=>{p.level=Math.max(1,p.level-v)});msgs.push(`${p.name} −${v} nível`);did=true}
       else if((m=c.match(/nivel (\d+)/))){const v=Math.max(1,Math.min(10,+m[1]));ops.push(()=>{p.level=v});msgs.push(`${p.name} nível ${v}`);did=true}
       if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:item|itens|equip|arma)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.gear=(p.gear||0)+v});msgs.push(`${p.name} itens ${sg(v)}`);did=true}
-      else if((m=c.match(/\b(?:item|itens) (?:em |de )?(\d+)/))){const v=+m[1];ops.push(()=>{p.gear=v});msgs.push(`${p.name} itens +${v}`);did=true}
+      else if((m=c.match(/\b(?:item|itens) (?:em |de |com )?(\d+)/)||c.match(/\b(?:tem|com|esta com) (\d+) (?:de )?(?:item|itens)/))){const v=+m[1];ops.push(()=>{p.gear=v});msgs.push(`${p.name} itens +${v}`);did=true}
       if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:modific|bonus|pocao)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`);did=true}
       if(/\bmorreu\b/.test(c)){ops.push(()=>{p.items=[];p.gear=0;p.tmp=0});msgs.push(`${p.name} morreu`);did=true}
       const r=(c.match(/\b(humano|elfo|anao|halfling)\b/)||[])[1];if(r){const R2={humano:'Humano',elfo:'Elfo',anao:'Anão',halfling:'Halfling'}[r];ops.push(()=>{p.races[0]=R2});msgs.push(`${p.name} ${R2}`);did=true}
