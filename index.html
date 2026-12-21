@@ -261,6 +261,15 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 @media(max-width:440px){.tpill.on span{display:none}.tpill.on b{border:0;padding-left:0}.tpill{padding:0 9px}}
 @keyframes glow2{50%{box-shadow:0 0 12px var(--ta)}}
 .top .wm{pointer-events:none}.tinfo,.nrow,.top2 .badges{position:relative;z-index:1}
+.glist{display:grid;gap:8px}.gcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px}
+.gh{display:flex;align-items:center;justify-content:space-between;gap:8px}.gh small{color:var(--mute);font-size:12px;white-space:nowrap}.gw{display:flex;align-items:center;gap:6px;min-width:0}.gw b{font:800 22px "Grenze Gotisch",serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gw.nw0{color:var(--mute);font-weight:800}
+.gp{display:flex;flex-wrap:wrap;gap:4px}.gp .onc{min-height:30px;padding:0 8px;font-size:13px}.gp .onc b{color:var(--gold);margin-left:4px}.gx{color:var(--mute);font-size:12px}
+.winov{position:fixed;inset:0;z-index:30;background:rgba(10,4,8,.88);display:none;place-items:center;padding:20px;overflow:hidden}.winov.show{display:grid}
+.wbox{position:relative;z-index:2;background:var(--panel);border:3px solid var(--wc);border-radius:24px;padding:22px 18px;text-align:center;display:grid;gap:8px;max-width:360px;width:100%;box-shadow:0 0 40px var(--wc);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.wbox>.i{width:84px;height:84px;color:var(--wc);margin:0 auto}.wbox small{color:var(--mute);font-weight:800;text-transform:none}.wbox h2{font-size:48px;color:var(--wc);overflow-wrap:anywhere}.wbox p{margin:0 0 8px;color:var(--ink)}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.wconf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 3s linear infinite}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -314,6 +323,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <div class="modal" id="modal"><div><p id="mtxt"></p><div class="g2" style="padding:0;border:0;background:none"><button data-a="mno">Cancelar</button><button class="danger" data-a="myes">Confirmar</button></div></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="mk-mago" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="mago.png" width="64" height="64"/></mask><mask id="mk-ladrao" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="ladrao.png" width="64" height="64"/></mask><mask id="mk-clerigo" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="clerigo.png" width="64" height="64"/></mask><mask id="mk-semclasse" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="semclasse.png" width="64" height="64"/></mask></defs></svg>
 <div class="toast" id="toast"></div>
+<div class="winov" id="winov"><div class="wconf" id="wconf"></div><div class="wbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4a3 3 0 003 4M16 6h4a3 3 0 01-3 4M12 13v4M8 21h8M9 17h6"/></svg><small>Temos um vencedor!</small><h2 id="wname"></h2><p>chegou ao nível final e venceu a partida</p><div class="g2"><button data-a="winclose">Fechar</button><button class="gold" data-a="winnew">Nova partida</button></div></div></div>
 <button class="mic" id="mic" data-a="mic" aria-label="Falar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
 <div class="vp" id="vp"><div class="vph"><b id="vst">Toque no microfone ou digite</b><button class="x" data-a="vclose" aria-label="Fechar">✕</button></div>
 <div class="vtx" id="vtx"></div><div class="vres" id="vres"></div>
@@ -400,7 +410,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()
 let db=null,unsubs=[],RM={meta:null,pl:{}},syncedP={},syncedM='',pendR=false;
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>[...Array(4)].map(()=>CH[Math.floor(Math.random()*CH.length)]).join('');
-const metaOf=()=>({order:S.players.map(p=>p.id),turn:S.turn||'',exp:S.exp||[],win:WIN(),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
+const metaOf=()=>({order:S.players.map(p=>p.id),gid:S.gid||'',winner:S.winner||null,turn:S.turn||'',exp:S.exp||[],win:WIN(),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
 const wq={};
 function put(path,data){wq[path]=(wq[path]||Promise.resolve()).then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{console.log('sync',e);toast('Erro ao salvar na sala')})}
 function sync(){
@@ -416,6 +426,8 @@ function applyRemote(){
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
   S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];{const was=S.turn;S.turn=typeof m.turn==='string'?m.turn:'';if(RM.ready&&S.turn&&S.turn!==was&&S.turn===ME()){setTimeout(()=>{toast('Sua vez!');try{navigator.vibrate?.(150)}catch(e){}},50)}}
+  if(typeof m.gid==='string'&&m.gid)S.gid=m.gid;
+  {const w=m.winner;if(w&&typeof w==='object'&&typeof w.gid==='string'&&typeof w.name==='string'){const nw=!(S.winner&&S.winner.gid===w.gid&&S.winner.at===w.at);S.winner={gid:w.gid,id:String(w.id||''),name:w.name.slice(0,24),color:String(w.color||''),at:+w.at||0};if(nw&&RM.ready){recordGame(snapGame(P(S.winner.id)||{name:S.winner.name,color:'#ffc83d'}));setTimeout(showWin,80)}}else if(!w)S.winner=null}
   if(Array.isArray(m.exp))S.exp=m.exp.filter(x=>typeof x==='string').slice(0,12);if(+m.win>=3&&+m.win<=40)S.win=+m.win;
   syncedP={};S.players.forEach(p=>syncedP[p.id]=JSON.stringify(p));syncedM=JSON.stringify(metaOf());
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
@@ -467,7 +479,15 @@ async function initDb(){
   if(db&&(h||S.room))joinRoom(h||S.room,false);else if(!db){S.room='';render()}
 }
 
-function act(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();save();render()}
+function act(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();checkWin();save();render()}
+function snapGame(w){return {gid:S.gid,at:Date.now(),win:w?{name:w.name,color:pcol(w)}:null,exp:expOn().map(e=>e.n),lv:WIN(),players:S.players.map(p=>({name:p.name,level:p.level,color:pcol(p)}))}}
+function recordGame(g0){if(!g0||!g0.gid)return;S.games=(S.games||[]).filter(x=>x.gid!==g0.gid);S.games.unshift(g0);S.games=S.games.slice(0,40)}
+function checkWin(){if(!S.players.length)return;if(!S.gid)S.gid=uid()+uid();const w=S.players.find(p=>p.level>=WIN());
+  if(w&&!(S.winner&&S.winner.gid===S.gid)){S.winner={gid:S.gid,id:w.id,name:w.name,color:pcol(w),at:Date.now()};recordGame(snapGame(w));setTimeout(showWin,60)}}
+function showWin(){const w=S.winner,o=$('winov');if(!w||!o)return;let seen='';try{seen=localStorage.getItem('pl-seenwin')||''}catch(e){}const key=w.gid+':'+w.at;if(seen===key)return;
+  o.style.setProperty('--wc',/^#[0-9a-f]{6}$/i.test(w.color||'')?w.color:'#ffc83d');$('wname').textContent=w.name;
+  $('wconf').innerHTML=[...Array(40)].map((_,i)=>`<i style="left:${Math.random()*100}%;background:${COLS[i%COLS.length]};animation-delay:${(Math.random()*1.5).toFixed(2)}s;animation-duration:${(2.5+Math.random()*2).toFixed(2)}s"></i>`).join('');
+  o.dataset.key=key;o.classList.add('show');try{navigator.vibrate?.([120,60,120])}catch(e){}}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 function ask(t,fn){$('mtxt').textContent=t;pending=fn;$('modal').classList.add('show')}
 function log(t){S.log.unshift(t);S.log=S.log.slice(0,30)}
@@ -644,8 +664,12 @@ function vResumo(){
       <span class="rem">${ico(cl[0]||'Nenhuma')}</span>
       <span class="rinfo"><b class="nm">${dot(p)}${TURN()===p?tico():''}${ld?g('coroa','xs')+' ':''}${esc(p.name)}</b><small class="nm">${[...races(p),...cl].map(k=>ico(k,'ri')).join('')} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</small></span>
       <span class="rnum"><small>Nível</small><b>${p.level}</b></span>
-      <span class="rnum f"><small>Força</small><b>${str(p)}</b></span></button>`}).join('')}</div>`;
+      <span class="rnum f"><small>Força</small><b>${str(p)}</b></span></button>`}).join('')}</div>`+histBox();
 }
+function histBox(){const G=S.games||[];const d=t=>{const x=new Date(t);return x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  return `<div class="sec2">${g('hist')}<small class="maxj">Histórico de jogos</small></div>`+(G.length?`<div class="glist">${G.map(x=>`<div class="gcard"><div class="gh">${x.win?`<span class="gw" style="color:${/^#[0-9a-f]{6}$/i.test(x.win.color)?x.win.color:'#ffc83d'}">${g('trofeu')}<b>${esc(x.win.name)}</b></span>`:`<span class="gw nw0">Sem vencedor</span>`}<small>${d(x.at)}</small></div>
+    <div class="gp">${(x.players||[]).slice().sort((a,b)=>b.level-a.level).map(p=>`<span class="onc"><i class="dot" style="background:${/^#[0-9a-f]{6}$/i.test(p.color)?p.color:'#888'}"></i>${esc(p.name)} <b>${+p.level||1}</b></span>`).join('')}</div>
+    <small class="gx">Até o nível ${+x.lv||10}${(x.exp||[]).length?' · '+x.exp.map(esc).join(', '):''}</small></div>`).join('')}</div><button class="danger wide" style="margin-top:8px;min-height:44px" data-a="clrhist">${g('lixo')} Limpar histórico</button>`:'<p class="vhint" style="text-align:center">Nenhum jogo terminado ainda. Quando alguém chegar ao nível final, ele aparece aqui.</p>')}
 function vNova(){
   const room=roomCard('rcin');
   return room+`<div class="sec2">${g('novo')}<small class="maxj">${S.pick.length}/${MAXJ}</small></div>
@@ -721,6 +745,9 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  clrhist(){ask('Apagar o histórico de jogos deste aparelho?',()=>{S.games=[];save();render()})},
+  winclose(){const o=$('winov');try{localStorage.setItem('pl-seenwin',o.dataset.key||'')}catch(e){}o.classList.remove('show')},
+  winnew(){A.winclose();S.tab='nova';save();render();scrollTo(0,0)},
   goturn(){const t=TURN();if(!t)return;if(S.tab!=='mesa'){S.tab='mesa';render()}setTimeout(()=>go(S.players.indexOf(t)),30)},
   pass(){const t=TURN();if(!t)return;const i=S.players.indexOf(t),n=S.players[(i+1)%S.players.length];act(()=>{S.turn=n.id;S.cur=S.players.indexOf(n);log(`Vez de ${n.name}`)});if(ME()===n.id)toast('Sua vez!');else toast('Vez de '+n.name);setTimeout(()=>go(S.cur),50)},
   exp(d){act(()=>{const a=new Set(S.exp||[]);a.has(d.k)?a.delete(d.k):a.add(d.k);S.exp=[...a]})},
@@ -757,7 +784,7 @@ const A={
   pknone(){S.pick=[];save();render()},
   addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n)&&S.pick.length<MAXJ)S.pick.push(n);else if(!S.pick.includes(n))toast(`Máximo de ${MAXJ} jogadores`);save();render()},
   delr(d){const n=S.roster[+d.i];ask(`Tirar ${n} da lista de jogadores?`,()=>{S.roster.splice(+d.i,1);S.pick=S.pick.filter(x=>x!==n);save();render()})},
-  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.turn=S.players[0]?.id||'';S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
+  startg(){if(!S.pick.length)return;act(()=>{if(S.players.length&&S.gid&&!(S.winner&&S.winner.gid===S.gid)&&S.players.some(p=>p.level>1))recordGame(snapGame(null));S.gid=uid()+uid();S.winner=null;S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.turn=S.players[0]?.id||'';S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
   undo(){if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());save();render()},
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
