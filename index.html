@@ -252,6 +252,7 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 .dbtn{position:relative}.dbadge{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--gold);color:#2a0a10;font:900 15px/24px Nunito,sans-serif;box-shadow:0 2px 6px #0008;pointer-events:none}
 @media(max-width:400px){.rc{padding:0 8px!important;font-size:14px}.rc .i{width:16px;height:16px}.rcn{margin-left:4px;padding-left:4px}.hl{gap:6px}}
 .roomb{position:relative}.roomb.conn{color:var(--ok)}.rbadge{background:var(--ok)!important;color:#08210f!important}
+.turnbar .tb{background:transparent;padding:0;justify-content:flex-start;min-height:40px;font-weight:600;color:var(--ink);text-align:start;display:block;line-height:40px}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -500,7 +501,7 @@ const NM={raio:'Força',coroa:'Nível',bolsa:'Itens',pocao:'Modificação'};
 const gl=(k,c='')=>`<span class="gl ${c}">${g(k)}<small>${NM[k]}</small></span>`;
 const off=b=>b?'':'disabled style="opacity:.45"';
 function turnBar(){const t=TURN();if(!t)return '';const mine=ME()===t.id;
-  return `<div class="turnbar ${mine?'mine':''}" style="--pc:${pcol(t)}">${tico()}<span class="tb">${mine?'<b>Sua vez!</b>':`Vez de <b>${esc(t.name)}</b>`}</span><button class="${mine?'gold':''}" data-a="pass" aria-label="Passar a vez">Passar a vez ›</button></div>`}
+  return `<div class="turnbar ${mine?'mine':''}" style="--pc:${pcol(t)}">${tico()}<button class="tb" data-a="goturn" aria-label="Ir para a ficha de ${esc(t.name)}">${mine?'<b>Sua vez!</b>':`Vez de <b>${esc(t.name)}</b>`}</button><button class="${mine?'gold':''}" data-a="pass" aria-label="Passar a vez">Passar a vez ›</button></div>`}
 const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<section class="slide">','<section class="slide" aria-hidden="true" inert>');return c(a[a.length-1])+a.join('')+c(a[0])};
 function vMesa(){
   const w=S.players.find(p=>p.level>=WIN());
@@ -708,6 +709,7 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  goturn(){const t=TURN();if(!t)return;if(S.tab!=='mesa'){S.tab='mesa';render()}setTimeout(()=>go(S.players.indexOf(t)),30)},
   pass(){const t=TURN();if(!t)return;const i=S.players.indexOf(t),n=S.players[(i+1)%S.players.length];act(()=>{S.turn=n.id;S.cur=S.players.indexOf(n);log(`Vez de ${n.name}`)});if(ME()===n.id)toast('Sua vez!');else toast('Vez de '+n.name);setTimeout(()=>go(S.cur),50)},
   exp(d){act(()=>{const a=new Set(S.exp||[]);a.has(d.k)?a.delete(d.k):a.add(d.k);S.exp=[...a]})},
   epic(){act(()=>{S.win=WIN()===20?10:20})},
