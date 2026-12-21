@@ -272,6 +272,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <button data-a="tab" data-v="regras" aria-label="Regras"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M8 7h7M8 11h5"/></svg></button>
 </nav>
 <div class="modal" id="modal"><div><p id="mtxt"></p><div class="g2" style="padding:0;border:0;background:none"><button data-a="mno">Cancelar</button><button class="danger" data-a="myes">Confirmar</button></div></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><mask id="mk-mago" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="mago.png" width="64" height="64"/></mask><mask id="mk-ladrao" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><image href="ladrao.png" width="64" height="64"/></mask></defs></svg>
 <div class="toast" id="toast"></div>
 <button class="mic" id="mic" data-a="mic" aria-label="Falar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
 <div class="vp" id="vp"><div class="vph"><b id="vst">Toque no microfone ou digite</b><button class="x" data-a="vclose" aria-label="Fechar">✕</button></div>
@@ -300,7 +301,8 @@ Elfo:'<path d="M32 4C14 18 10 40 32 60 54 40 50 18 32 4z"/><path d="M32 12v44M32
 Anão:'<rect x="26" y="6" width="6" height="54" rx="3"/><path d="M32 8q24-4 26 26-12-8-26-4z"/><path d="M26 12l-10 4 10 6z"/>',
 Halfling:'<path d="M18 60q-6-20 4-34 6-10 16-8 12 2 10 16-2 10-6 16-2 10-24 10z"/><circle cx="20" cy="14" r="5"/><circle cx="30" cy="9" r="4.5"/><circle cx="39" cy="9" r="4"/><circle cx="46" cy="13" r="3.5"/><circle cx="51" cy="19" r="3"/>'
 };
-const ico=(k,c='')=>`<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" class="${c}">${ICON[k]||ICON.Nenhuma}</svg>`;
+const MASKI={Mago:'mk-mago',Ladrão:'mk-ladrao'};
+const ico=(k,c='')=>MASKI[k]?`<svg viewBox="0 0 64 64" aria-hidden="true" class="${c}"><rect width="64" height="64" fill="currentColor" mask="url(#${MASKI[k]})"/></svg>`:`<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" class="${c}">${ICON[k]||ICON.Nenhuma}</svg>`;
 const mainCls=p=>classes(p)[0]||'Nenhuma';
 const SLOTS=['Cabeça','Armadura','Calçado','1 Mão','2 Mãos','Outro'];
 const KEY='munchkin-placar-v1';
@@ -581,8 +583,10 @@ function go(i,rel){const dk=$('deck');if(!dk)return;const n=S.players.length,rm=
 addEventListener('keydown',e=>{if(S?.tab!=='mesa'||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')go(0,1);if(e.key==='ArrowLeft')go(0,-1)});
 addEventListener('resize',()=>{const dk=$('deck');if(dk)dk.scrollTo({left:(S.cur+OFF())*dk.clientWidth,behavior:'instant'})});
 const d6=()=>1+Math.floor(Math.random()*6);
-const COLS=['#ffc83d','#9fe3ff','#ff8a8f','#b9f27c','#d6a8ff','#ffb36b','#f7eee6','#6be3c9','#ff6bd0','#8fa8ff'];
-const freeCol=()=>COLS.find(c=>!S.players.some(p=>p.color===c))||COLS[S.players.length%COLS.length];
+const COLS=['#ffc83d','#9fe3ff','#b9f27c','#ffb36b','#6be3c9','#8fa8ff','#ff6b5b','#f7eee6','#e8d36a','#4fc3f7'];
+const FCOLS=['#ff8ad8','#a46bff','#d6a8ff','#e0457b','#ffb3d1','#c13ea0','#b48cff','#ff5fa2'];
+const palOf=sx=>sx==='F'?FCOLS:COLS;
+const freeCol=(sx='M',me)=>{const L=palOf(sx);return L.find(c=>!S.players.some(p=>p!==me&&p.color===c))||L[S.players.length%L.length]};
 const pcol=p=>p.color||COLS[Math.max(0,S.players.indexOf(p))%COLS.length];
 const shade=(h,f)=>{const n=parseInt(h.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.round(v*f+22*(1-f)));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
 const pstyle=p=>`--tb:${shade(pcol(p),.42)};--ta:${pcol(p)}`;
@@ -617,7 +621,7 @@ const A={
   ver(d){S.cur=+d.i;S.tab='mesa';save();render();scrollTo(0,0)},
   pick(d){M={k:d.k,id:d.id,i:+d.i||0};renderBS()},
   edit(d){M={k:'edit',id:d.id};renderBS()},
-  set(d){if(!M)return;const m=M;act(()=>{const p=P(m.id);if(!p)return;if(m.k==='race')p.races[m.i]=d.v;else if(m.k==='cls')p.classes[m.i]=d.v;else p.sex=d.v});M=null;renderBS()},
+  set(d){if(!M)return;const m=M;act(()=>{const p=P(m.id);if(!p)return;if(m.k==='race')p.races[m.i]=d.v;else if(m.k==='cls')p.classes[m.i]=d.v;else{p.sex=d.v;if(!palOf(d.v).includes(p.color))p.color=freeCol(d.v,p)}});M=null;renderBS()},
   bsclose(){M=null;renderBS()},
   noop(){},
   mkroom(){M=null;joinRoom(newCode(),true)},
@@ -755,7 +759,7 @@ function start(data){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   S=s&&s.players?s:fresh();
   S.roster=S.roster||[...ROSTER];S.pick=S.pick||[];
-  {const used=new Set();S.players.forEach((p,i)=>{if(!p.color||used.has(p.color))p.color=COLS.find(c=>!used.has(c))||COLS[i%COLS.length];used.add(p.color)})}
+  {const used=new Set();S.players.forEach((p,i)=>{const L=palOf(p.sex);if(!p.color||used.has(p.color)||!L.includes(p.color))p.color=L.find(c=>!used.has(c))||L[i%L.length];used.add(p.color)})}
   if(S.cb){S.cb.hb=(S.cb.hb||0)+(S.cb.mb?0:0);if(S.cb.mb&&S.cb.mons[0])S.cb.mons[0].mod=(S.cb.mons[0].mod||0)+S.cb.mb;S.cb.mb=0}
   S.players.forEach(p=>{if(p.items?.length){p.gear=(p.gear||0)+p.items.filter(i=>i.on).reduce((a,i)=>a+(+i.bonus||0),0);p.items=[]}p.gear=p.gear||0});
   render();
