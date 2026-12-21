@@ -680,7 +680,7 @@ function vNova(){
   ${expBox()}
   ${S.room?`<p class="vhint" style="margin-top:12px">A partida nova vai para a sala <b>${S.room}</b>.</p>`:`<label class="chk mkr"><input type="checkbox" id="mkr" data-c="mkr" ${S.mkr!==false?'checked':''}>Criar sala para todos jogarem juntos</label>`}
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
-  ${S.players.length?`<div class="g2" style="margin-top:8px"><button data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')} Voltar</button><button data-a="lvall" aria-label="Todos no nível 1" style="white-space:nowrap;font-size:14px">${g('zerar')} Zerar placar</button></div>`:''}`;
+  ${S.players.length?`<div class="g2" style="margin-top:8px"><button data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')} Voltar</button><button data-a="lvall" aria-label="Todos no nível 1" style="white-space:nowrap;font-size:14px">${g('zerar')} Zerar placar</button></div><button class="danger wide" style="margin-top:8px;min-height:48px" data-a="endg">${g('x')} Encerrar partida</button>`:''}`;
 }
 function lr(){const e=$('lr');if(!e)return;const h=`<button class="dicebtn roomb ${S.room?'conn':''}" data-a="roomsheet" aria-label="${S.room?'Sala conectada, '+onList().length+' pessoas':'Sala'}">${g('wifi')}${S.room?`<span class="dbadge rbadge">${onList().length}</span>`:''}</button>`;
   const db=$('dbadge');if(db){const v=S.rolls.length?String(S.rolls[0]):'';if(db.textContent!==v)db.textContent=v;db.style.display=v?'':'none'}if(e._h!==h){e._h=h;e.innerHTML=h}}
@@ -747,6 +747,7 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  endg(){ask(S.room?'Encerrar a partida? Você também sai da sala.':'Encerrar a partida deste celular?',()=>{if(S.gid&&!(S.winner&&S.winner.gid===S.gid)&&S.players.some(p=>p.level>1))recordGame(snapGame(null));if(S.room){M=null;leaveRoom(true)}else{S.players=[];S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.turn='';S.winner=null;S.gid='';S.log=[];S.rolls=[];S.cur=0;S.tab='mesa';save();render();scrollTo(0,0);toast('Partida encerrada')}})},
   clrhist(){ask('Apagar o histórico de jogos deste aparelho?',()=>{S.games=[];save();render()})},
   winclose(){const o=$('winov');try{localStorage.setItem('pl-seenwin',o.dataset.key||'')}catch(e){}o.classList.remove('show')},
   winnew(){A.winclose();S.tab='nova';save();render();scrollTo(0,0)},
