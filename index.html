@@ -223,6 +223,15 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 @media(hover:hover) and (pointer:fine) and (max-width:840px){.dnav.l{left:4px}.dnav.r{right:4px}.dnav{top:200px;opacity:.8}}
 .fsb .i{width:26px;height:26px;color:var(--ink)}
 @media(max-width:400px){.dicebtn{width:44px!important;height:44px!important}.hb2{gap:5px!important}.logo{width:38px!important;height:38px!important}#lr b{font-size:24px}}
+.or{display:block;text-align:center;color:var(--mute);margin:2px 0}
+.rtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.rtop:not(:has(.qr)){grid-template-columns:minmax(0,1fr)}
+.qr{width:132px;height:132px;background:#fff;border-radius:12px;padding:4px}.qr svg{width:100%;height:100%;display:block}
+.rcode2{display:grid;justify-items:center;text-align:center}.rcode2 b{font:800 52px/1 "Grenze Gotisch",serif;color:var(--gold);letter-spacing:5px}.rcode2 small{color:var(--mute);font-weight:700}
+.onl{display:grid;gap:6px}.onl>small{color:var(--mute);font-weight:800}.onchips{display:flex;flex-wrap:wrap;gap:6px}
+.onc{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 12px;border-radius:18px;background:#1d0d13;border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--ink)}
+.onc.me{border-color:var(--gold);color:var(--gold)}button.onc{min-height:40px}
+.rcn{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding-left:6px;border-left:1px solid rgba(255,255,255,.3);color:#fff}
+.mkr{margin-top:12px;font-size:15px}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -285,6 +294,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <div class="tap" id="tap"><div class="tapmsg" id="tapmsg">☝ ☝ ☝</div><button class="tapx" data-a="tapclose" aria-label="Fechar">✕</button><div id="tapzone" class="tapzone"></div><div class="tappanel" id="tappanel"></div></div>
 <div class="ro" id="ro" data-a="rclose"><div><div class="die" id="rdie"></div><p id="rtx"></p></div></div>
 
+<script src="qrcode.js"></script>
 <script src="morphdom.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -339,7 +349,7 @@ function sync(){
 function applyRemote(){
   const m=RM.meta;if(!m)return;
   if(m.order?.length&&!m.order.some(id=>RM.pl[id]))return;
-  if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';M=null}
+  if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room')M=null;setTimeout(beat,0)}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
   S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];
@@ -349,18 +359,29 @@ function applyRemote(){
   if(!document.querySelector('.tap.show'))render();else lr();
 }
 document.addEventListener('focusout',()=>{if(pendR){pendR=false;setTimeout(render,0)}});
-function leaveRoom(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';S.room='';try{history.replaceState(null,'',location.pathname)}catch(e){}save();render()}
+const CID=(()=>{try{let c=localStorage.getItem('pl-cid');if(!c){c=uid()+uid();localStorage.setItem('pl-cid',c)}return c}catch(e){return uid()+uid()}})();
+const ME=()=>{try{return localStorage.getItem('pl-eu')||''}catch(e){return ''}};
+let ON={},beatT=null;
+function onList(){const now=Date.now();return Object.entries(ON).filter(([,v])=>v&&now-(+v.t||0)<75000).map(([k,v])=>({n:String(v.n||'Alguém').slice(0,24),c:/^#[0-9a-f]{6}$/i.test(v.c||'')?v.c:'#888888',me:k===CID}))}
+function beat(){if(!db||!S.room||!RM.ready)return;const p=P(ME());try{db.doc('salas/'+S.room+'/on/'+CID).set({n:p?p.name:'Alguém',c:p?pcol(p):'#888888',t:Date.now()}).catch(()=>{})}catch(e){}}
+function unbeat(code){clearInterval(beatT);beatT=null;if(db&&code)try{db.doc('salas/'+code+'/on/'+CID).delete().catch(()=>{})}catch(e){}ON={}}
+addEventListener('pagehide',()=>{if(S&&S.room)unbeat(S.room)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S&&S.room)beat()});
+function leaveRoom(){unbeat(S.room);unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';S.room='';try{history.replaceState(null,'',location.pathname)}catch(e){}save();render()}
 function joinRoom(code,create){
   if(!db){toast('Salas indisponíveis: configure o config.js');return}
+  if(S.room&&S.room!==code)unbeat(S.room);
   unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];RM={meta:null,pl:{}};syncedP={};syncedM='';
   S.room=code;try{history.replaceState(null,'',location.pathname+'?sala='+code)}catch(e){}
-  if(create){RM.ready=true;sync();toast('Sala '+code+' criada')}
+  if(create){RM.ready=true;sync();beat();toast('Sala '+code+' criada')}
+  clearInterval(beatT);beatT=setInterval(beat,25000);
   const base='salas/'+code;let seen=false;
   const tm=setTimeout(()=>{if(!seen&&S.room===code)toast('Conectando à sala…')},10000);
   unsubs.push(db.doc(base).onSnapshot(s=>{
     if(s.exists){seen=true;clearTimeout(tm);RM.meta=s.data();applyRemote()}
     else if(!s.metadata?.fromCache&&!create){clearTimeout(tm);toast('Sala '+code+' não encontrada');leaveRoom()}
   },e=>{clearTimeout(tm);console.log('sala',e);toast('Sem acesso à sala: '+(e&&e.code||'erro'))}));
+  unsubs.push(db.collection(base+'/on').onSnapshot(q=>{ON={};q.docs.forEach(d=>ON[d.id]=d.data());lr();if(M&&M.k==='room')renderBS()},e=>{console.log('on',e)}));
   unsubs.push(db.collection(base+'/jog').onSnapshot(q=>{RM.pl={};q.docs.forEach(d=>RM.pl[d.id]=d.data());applyRemote()},e=>{console.log('jog',e)}));
   save();render();
 }
@@ -533,10 +554,16 @@ function vRegras(){
   <h3>Classes</h3>${Object.entries(CLASSES).filter(([,v])=>v).map(([k,v])=>`<div class="note" style="margin-bottom:6px"><b>${k}:</b> ${v}</div>`).join('')}
   <p style="font-size:13px">Resumo nas nossas palavras; em caso de dúvida, vale o texto da carta e o manual da sua edição.</p></div>`;
 }
+function qrSvg(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
 function roomCard(inp){
   const join=`<div class="newp" style="margin:0"><input id="${inp}" placeholder="Código" maxlength="4" autocapitalize="characters" aria-label="Código da sala"><button data-a="joinr" data-inp="${inp}" aria-label="Entrar na sala">${g('dir')}</button></div>`;
-  return S.room?`<div class="card roomc"><div class="rcode">${g('wifi')}<b>${S.room}</b></div><div class="g3"><button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button><button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div><div class="rsw">${g('troca')}${join}</div><button data-a="mkroom" aria-label="Criar outra sala">${g('mais')}${g('wifi')}</button></div>`
-   :`<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div><div class="g2"><button class="gold" data-a="mkroom" aria-label="Criar sala">${g('mais')}${g('wifi')}</button>${join}</div></div>`;
+  if(!S.room)return `<div class="card roomc"><div class="rcode">${g('wifi')}<b>Sala</b></div><button class="gold wide" data-a="mkroom">${g('mais')} Criar sala</button><small class="or">ou entre com o código</small>${join}</div>`;
+  const site=typeof roomLink==='function',qr=site&&window.qrcode?qrSvg(roomLink()):'',on=onList();
+  return `<div class="card roomc"><div class="rtop">${qr?`<div class="qr">${qr}</div>`:''}<div class="rcode2"><small>Código da sala</small><b>${S.room}</b><small>${on.length} conectado${on.length===1?'':'s'}</small></div></div>
+  <div class="${site?'g3':'g2'}">${site?`<button class="gold" data-a="sharer" aria-label="Enviar link">${g('enviar')}</button>`:''}<button data-a="copyc" aria-label="Copiar código">${g('copia')}</button><button class="danger" data-a="leave" aria-label="Sair da sala">${g('fuga')}</button></div>
+  <div class="onl"><small>Na sala agora</small><div class="onchips">${on.map(o=>`<span class="onc ${o.me?'me':''}"><i class="dot" style="background:${o.c}"></i>${esc(o.n)}${o.me?' (você)':''}</span>`).join('')||'<span class="onc">Só você por enquanto</span>'}</div></div>
+  ${S.players.length?`<div class="onl"><small>Quem é você neste celular?</small><div class="onchips">${S.players.map(p=>`<button class="onc ${ME()===p.id?'me':''}" data-a="iam" data-id="${p.id}">${dot(p)}${esc(p.name)}</button>`).join('')}</div></div>`:''}
+  <div class="rsw">${g('troca')}${join}</div><button data-a="mkroom" aria-label="Criar outra sala">${g('mais')} Criar outra sala</button></div>`;
 }
 function vResumo(){
   if(!S.players.length)return vMesa();
@@ -555,10 +582,11 @@ function vNova(){
   <div class="pick">${S.roster.map((n,i)=>{const o=S.pick.indexOf(n);return `<div class="pk ${o>=0?'on':''}"><button data-a="pk" data-i="${i}"><b style="${o>=0?`background:${COLS[o%COLS.length]};border-color:${COLS[o%COLS.length]}`:''}">${o>=0?o+1:''}</b><span class="nm">${esc(n)}</span></button><button class="x" data-a="delr" data-i="${i}" aria-label="Tirar ${esc(n)} da lista">${g('x')}</button></div>`}).join('')}</div>
   <div class="newp"><input id="rn" placeholder="Nome" maxlength="24" aria-label="Outro jogador"><button class="gold" data-a="addr" aria-label="Adicionar">${g('mais')}</button></div>
   <div class="g2" style="margin-top:10px"><button data-a="pkall" aria-label="Marcar todos">${g('ok')}${g('ok')}</button><button data-a="pknone" aria-label="Limpar">${g('x')}</button></div>
+  ${S.room?`<p class="vhint" style="margin-top:12px">A partida nova vai para a sala <b>${S.room}</b>.</p>`:`<label class="chk mkr"><input type="checkbox" id="mkr" data-c="mkr" ${S.mkr!==false?'checked':''}>Criar sala para todos jogarem juntos</label>`}
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
   ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
 }
-function lr(){const e=$('lr');if(!e)return;const h=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}</button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
+function lr(){const e=$('lr');if(!e)return;const h=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}<span class="rcn">${g('ajuda','xs')}${onList().length}</span></button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
 function render(){lr();setTimeout(renderBS,0);
   const app=$('app'),html={resumo:vResumo,nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
   if(window.morphdom&&app.firstChild&&app.dataset.tab===S.tab){const nx=document.createElement('main');nx.innerHTML=html;
@@ -622,6 +650,7 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  iam(d){try{localStorage.setItem('pl-eu',d.id)}catch(e){}beat();renderBS();toast('Você é '+(P(d.id)?.name||''))},
   fs(){const d=document,el=d.documentElement;if(fsEl()){const x=d.exitFullscreen||d.webkitExitFullscreen;try{const p=x&&x.call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}return}
     const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return fsHelp();try{const p=rq.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>fsHelp())}catch(e){fsHelp()}},
   mic(){vOn?vStop():vStart()},
@@ -652,7 +681,7 @@ const A={
   pknone(){S.pick=[];save();render()},
   addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n))S.pick.push(n);save();render()},
   delr(d){const n=S.roster[+d.i];ask(`Tirar ${n} da lista de jogadores?`,()=>{S.roster.splice(+d.i,1);S.pick=S.pick.filter(x=>x!==n);save();render()})},
-  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0)},
+  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
   undo(){if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());save();render()},
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
@@ -685,6 +714,7 @@ const A={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;A[b.dataset.a]?.(b.dataset,b)});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!d.c)return;
   if(d.c==='hero'||d.c==='helper')return act(()=>{S.cb[d.c]=t.value;S.cb.flee=null});
+  if(d.c==='mkr'){S.mkr=t.checked;save();return}
   const p=P(d.id);if(!p)return;
   act(()=>{if(d.c==='name')p.name=t.value.trim()||p.name;else if(d.c==='race')p.races[+d.i]=t.value;else if(d.c==='cls')p.classes[+d.i]=t.value;else if(d.c==='half')p.half=t.checked;else if(d.c==='sup')p.sup=t.checked;else if(d.c==='on')p.items[+d.i].on=t.checked})});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.ed){if(d.open)S.ed=d.dataset.ed;else if(S.ed===d.dataset.ed)S.ed=null;save()}},true);

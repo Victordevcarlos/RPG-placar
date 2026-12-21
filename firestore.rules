@@ -7,6 +7,10 @@ service cloud.firestore {
       match /jog/{jogador} {
         allow read, write: if sala.matches('^[A-Z0-9]{4}$');
       }
+      // Quem está conectado na sala agora.
+      match /on/{aparelho} {
+        allow read, write: if sala.matches('^[A-Z0-9]{4}$');
+      }
     }
     // Nada fora de /salas pode ser lido ou gravado.
     match /{document=**} {
