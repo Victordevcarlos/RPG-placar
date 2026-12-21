@@ -303,6 +303,7 @@ header .wrap{flex-wrap:nowrap}.hl{flex:1 1 auto;min-width:0}#lr{min-width:0;over
 .rolls{text-align:center;color:var(--mute)}
 .rules p,.rules li{color:var(--mute)}.rules b{color:var(--ink)}
 .rules h3{font-size:24px;color:var(--gold);margin-top:16px}
+.xr{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}.xr h4{margin:6px 0;color:var(--gold);font-size:17px}.xr ul{margin:4px 0;padding-left:18px}.xr li{margin:3px 0}
 </style>
 <main class="wrap" id="app"></main>
 
@@ -633,6 +634,25 @@ function vDado(){
   <button class="gold" style="width:100%;min-height:60px;font-size:20px" data-a="roll">Rolar o dado</button>
   <p class="rolls">${S.rolls.length?'Últimas rolagens: '+S.rolls.slice(0,10).join(' · '):'Toque para rolar.'}</p>`;
 }
+const XR_STEED='<h4>Montarias</h4><ul><li><b>Só 1 montaria</b> por jogador (2 só com carta Trapaça!).</li><li>Montaria é <b>item</b>: pode ser vendida, trocada ou perdida para Maldição e Coisa Ruim.</li><li>É <b>grande</b>, mas não ocupa o seu espaço de item grande.</li><li>Soma o bônus da carta no combate; algumas ajudam na fuga.</li><li>Não usa itens, a não ser que a carta do item diga.</li><li><b>Aprimoradores de montaria</b> vão em cima dela e aumentam o bônus.</li><li>Montaria tirada virada como monstro: nível = <b>dobro do bônus</b>; vencendo, ganha 1 Tesouro e 1 nível; Coisa Ruim: perde 1 nível.</li></ul><h4>Ajudantes</h4><ul><li>Só <b>1 ajudante</b> em jogo por vez; pode jogar a qualquer momento, até em combate.</li><li>Perdeu a luta? Em vez de rolar a fuga, pode <b>descartar o ajudante</b> e escapar.</li><li>Só é item (e só pode ser trocado) se tiver preço em ouro.</li><li>Alguns dão mãos extras ou deixam levar mais um item grande.</li></ul>';
+const XR={
+ m2:'<p>Nova raça: <b>Orc</b>. Siga o texto da carta.</p>',
+ m3:'<p>Nova raça: <b>Gnomo</b>. Nova classe: <b>Bardo</b>. Siga o texto das cartas.</p>',
+ m4:XR_STEED,
+ m5:'<p>Nova classe: <b>Ranger</b>. Usa as mesmas regras de montarias e ajudantes do Munchkin 4.</p>',
+ m6:'<p><b>Masmorras</b> ficam abertas na mesa e mudam as regras enquanto estiverem em jogo. <b>Portais</b> trocam ou trazem masmorras. Siga o texto das cartas.</p>',
+ m7:'<p>Mais cartas <b>Trapaça!</b>: deixam você usar um item que normalmente não poderia.</p>',
+ m8:'<p>Novas raças: <b>Centauro</b> (é raça e também usa as regras de montaria) e <b>Homem-Lagarto</b>. Aprimoradores de monstro <b>Elite</b>, <b>Lendário</b> e <b>Ancião</b> deixam os monstros mais fortes.</p>',
+ m9:'<p><b>Dinossauros</b> como montarias e monstros. Montarias seguem as regras do Munchkin 4.</p>',
+ m10:'<p>Só cartas novas de história e viagem no tempo. <b>Nenhuma regra nova</b>: embaralhe e jogue normal.</p>',
+ dru:'<p>Nova classe: <b>Druida</b>. Siga o texto da carta.</p>'};
+function vExtras(){
+  const on=expOn().map(e=>e.k),steed=['m4','m5','m8','m9'].some(k=>on.includes(k));
+  let h=expOn().map(e=>e.k==='m4'?'':`<div class="xr"><h4>${e.n} · ${e.t}</h4>${XR[e.k]||''}</div>`).join('');
+  if(steed)h+=`<div class="xr">${XR_STEED}</div>`;
+  if(WIN()>10)h+=`<div class="xr"><h4>Regra Épica</h4><p>O jogo vai até o <b>nível ${WIN()}</b>. Acima do 10, raças e classes ganham poderes épicos; veja o manual Epic Munchkin.</p></div>`;
+  return h?`<h3>Regras das expansões</h3>${h}`:'';
+}
 function vRegras(){
   return `<div class="rules"><h2 class="sec">Resumo das regras</h2>
   <p><b>Objetivo:</b> chegar ao nível 10. O último nível só vem matando um monstro.</p>
@@ -641,6 +661,7 @@ function vRegras(){
   <h3>Fuga</h3><p>Role o dado para cada monstro: <b>5 ou 6</b> escapa. O Elfo ganha +1. Falhou, sofre a "Coisa ruim" do monstro.</p>
   <h3>Morte</h3><p>Você perde todos os itens e cartas, mas mantém nível, raça, classe e maldições.</p>
   <p class="vhint">Expansões nesta partida: <b>${expOn().map(e=>e.n).join(', ')||'só o jogo básico'}</b> · vitória no nível <b>${WIN()}</b></p>
+  ${vExtras()}
   <h3>Raças</h3>${raceList().map(k=>`<div class="note rn" style="margin-bottom:6px">${ico(k)}<span><b>${k}:</b> ${RACES[k]}${expTag(k)}</span></div>`).join('')}
   <h3>Classes</h3>${classList().filter(k=>CLASSES[k]).map(k=>`<div class="note rn" style="margin-bottom:6px">${ico(k)}<span><b>${k}:</b> ${CLASSES[k]}${expTag(k)}</span></div>`).join('')}
   <p style="font-size:13px">Resumo nas nossas palavras; em caso de dúvida, vale o texto da carta e o manual da sua edição.</p></div>`;
