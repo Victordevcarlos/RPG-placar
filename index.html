@@ -307,7 +307,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 {
 const RACES={Humano:'Sem habilidade especial.',Elfo:'+1 nas rolagens de fuga. Ganha 1 nível sempre que ajuda alguém a vencer um monstro.',Anão:'Carrega quantos itens Grandes quiser e pode ter até 6 cartas na mão.',Halfling:'Vende 1 item por turno pelo dobro do preço. Se falhar na primeira rolagem de fuga, descarta 1 carta e tenta de novo.'};
 const CLASSES={Nenhuma:'',Guerreiro:'Fúria: descarta até 3 cartas, +1 em combate por carta. Vence os empates.',Mago:'Feitiço de fuga: descarta até 3 cartas, +1 na fuga por carta. Encantar: descarta a mão inteira (mínimo 3) para encantar um monstro e levar o tesouro, sem ganhar nível.',Clérigo:'Ressurreição: troca compras abertas pelo topo do descarte, descartando 1 carta da mão por carta pega. Expulsão: descarta até 3 cartas, +3 cada contra mortos-vivos.',Ladrão:'Apunhalar: descarta 1 carta para dar −2 a um jogador em combate. Furtar: descarta 1 carta e rola o dado; com 4+ rouba um item pequeno, senão perde 1 nível.'};
-const THEME={Bardo:['#7a3b1b','#ffd08a','O Bardo'],Ranger:['#24502c','#b9f27c','O Ranger'],Guerreiro:['#8e1b2b','#ffc83d','O Guerreiro'],Mago:['#3b2a8f','#9fe3ff','O Mago'],Clérigo:['#a87a22','#fff4cf','O Clérigo'],Ladrão:['#262833','#c9d1dc','O Ladrão'],Nenhuma:['#5e4128','#f3d9b1','Aventureiro sem classe']};
+const THEME={Druida:['#24502c','#b9f27c','O Druida'],Bardo:['#7a3b1b','#ffd08a','O Bardo'],Ranger:['#24502c','#b9f27c','O Ranger'],Guerreiro:['#8e1b2b','#ffc83d','O Guerreiro'],Mago:['#3b2a8f','#9fe3ff','O Mago'],Clérigo:['#a87a22','#fff4cf','O Clérigo'],Ladrão:['#262833','#c9d1dc','O Ladrão'],Nenhuma:['#5e4128','#f3d9b1','Aventureiro sem classe']};
 const ICON={
 Guerreiro:'<path d="M32 4l6 7v30H26V11z"/><rect x="17" y="40" width="30" height="6" rx="3"/><rect x="29" y="46" width="6" height="10" rx="2"/><circle cx="32" cy="59" r="4"/><path d="M32 11v28" stroke="var(--hole)" stroke-width="2"/>',
 Mago:'<path d="M8 52q24-10 48 0-24 10-48 0z"/><path d="M17 50L33 10q3-6 8-2 5 4 2 7l-3-1 5 36q-13-4-28 0z"/><path d="M30 26l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="var(--hole)"/><circle cx="48" cy="20" r="2"/><circle cx="54" cy="32" r="1.5"/><circle cx="12" cy="30" r="1.5"/>',
@@ -329,10 +329,14 @@ const EXPS=[
  {k:'m5',n:'Munchkin 5',t:'De-Ranged',races:[],classes:['Ranger'],x:'mais montarias'},
  {k:'m6',n:'Munchkin 6',t:'Demented Dungeons',races:[],classes:[],x:'masmorras e portais'},
  {k:'m7',n:'Munchkin 7',t:'Cheat With Both Hands',races:[],classes:[],x:'misturar outros Munchkins'},
- {k:'m8',n:'Munchkin 8',t:'Half Horse, Will Travel',races:['Centauro','Homem-Lagarto'],classes:[],x:'Elite, Lendário e Ancião'}];
+ {k:'m8',n:'Munchkin 8',t:'Half Horse, Will Travel',races:['Centauro','Homem-Lagarto'],classes:[],x:'Elite, Lendário e Ancião'},
+ {k:'m9',n:'Munchkin 9',t:'Jurassic Snark',races:[],classes:[],x:'montarias dinossauro'},
+ {k:'m10',n:'Munchkin 10',t:'Time Warp',races:[],classes:[],x:'cartas de história e viagem no tempo'},
+ {k:'dru',n:'Munchkin Druids',t:'Druidas',races:[],classes:['Druida']}];
 Object.assign(RACES,{Orc:'Raça do Munchkin 2. Siga o texto da carta.',Gnomo:'Raça do Munchkin 3. Siga o texto da carta.',Centauro:'Pode usar dois calçados ao mesmo tempo.','Homem-Lagarto':'Pode soltar a cauda para escapar de monstros.'});
-Object.assign(CLASSES,{Bardo:'Classe do Munchkin 3. Siga o texto da carta.',Ranger:'Pode domar monstros e montar neles como montaria.'});
+Object.assign(CLASSES,{Druida:'Classe do Munchkin Druids. Siga o texto da carta.',Bardo:'Classe do Munchkin 3. Siga o texto da carta.',Ranger:'Pode domar monstros e montar neles como montaria.'});
 Object.assign(ICON,{
+Druida:'<path d="M32 4C14 14 10 34 22 50l10 10 10-10C54 34 50 14 32 4z"/><path d="M32 14v40M32 26l-8-6M32 36l9-7M32 46l-8-5" stroke="var(--hole)" stroke-width="3" stroke-linecap="round" fill="none"/>',
 Orc:'<path d="M12 22q0-14 20-14t20 14v14q0 18-20 20-20-2-20-20z"/><path d="M20 30h9M35 30h9" stroke="var(--hole)" stroke-width="3" stroke-linecap="round"/><path d="M22 44l4 7 3-7zM42 44l-4 7-3-7z" fill="var(--hole)"/><path d="M4 22l8 4v8zM60 22l-8 4v8z"/>',
 Gnomo:'<path d="M32 2L18 34h28z"/><circle cx="32" cy="42" r="12"/><path d="M20 46q12 18 24 0-2 16-12 16t-12-16z"/><circle cx="27" cy="41" r="2" fill="var(--hole)"/><circle cx="37" cy="41" r="2" fill="var(--hole)"/>',
 Bardo:'<ellipse cx="24" cy="42" rx="16" ry="18"/><circle cx="24" cy="42" r="5" fill="var(--hole)"/><path d="M32 30L54 6l5 5-22 24z"/><path d="M52 4l8 8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
@@ -801,8 +805,8 @@ function parseVoice(raw){
       if((m=c.match(/\b(mais|menos) (\d+) (?:de )?(?:modific|bonus|pocao)/))){const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`);did=true}
       if(/\bmorreu\b/.test(c)){ops.push(()=>{p.items=[];p.gear=0;p.tmp=0});msgs.push(`${p.name} morreu`);did=true}
       const r=(c.match(/\b(humano|elfo|anao|halfling|orc|gnomo|centauro|lagarto|homem lagarto|homem-lagarto)\b/)||[])[1];if(r){const R2={humano:'Humano',elfo:'Elfo',anao:'Anão',halfling:'Halfling',orc:'Orc',gnomo:'Gnomo',centauro:'Centauro',lagarto:'Homem-Lagarto','homem lagarto':'Homem-Lagarto','homem-lagarto':'Homem-Lagarto'}[r];ops.push(()=>{p.races[0]=R2});msgs.push(`${p.name} ${R2}`);did=true}
-      const k=(c.match(/\b(guerreir[oa]|mag[oa]|cleriga?o?|clerigo|ladra[oa]?|ladrao|bard[oa]|ranger|sem classe)\b/)||[])[1];
-      if(k){const K2=/bard/.test(k)?'Bardo':/ranger/.test(k)?'Ranger':/guerr/.test(k)?'Guerreiro':/mag/.test(k)?'Mago':/cler/.test(k)?'Clérigo':/ladr/.test(k)?'Ladrão':'Nenhuma';ops.push(()=>{p.classes[0]=K2});msgs.push(`${p.name} ${K2==='Nenhuma'?'sem classe':K2}`);did=true}
+      const k=(c.match(/\b(guerreir[oa]|mag[oa]|cleriga?o?|clerigo|ladra[oa]?|ladrao|bard[oa]|ranger|druida|sem classe)\b/)||[])[1];
+      if(k){const K2=/druid/.test(k)?'Druida':/bard/.test(k)?'Bardo':/ranger/.test(k)?'Ranger':/guerr/.test(k)?'Guerreiro':/mag/.test(k)?'Mago':/cler/.test(k)?'Clérigo':/ladr/.test(k)?'Ladrão':'Nenhuma';ops.push(()=>{p.classes[0]=K2});msgs.push(`${p.name} ${K2==='Nenhuma'?'sem classe':K2}`);did=true}
       if(!did&&/\b(mais|menos) (\d+)\b/.test(c)){m=c.match(/\b(mais|menos) (\d+)/);const v=sgn(m[1],+m[2]);ops.push(()=>{p.tmp+=v});msgs.push(`${p.name} modificação ${sg(v)}`)}
     }
   });
