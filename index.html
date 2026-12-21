@@ -238,6 +238,13 @@ body{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .et{display:grid;min-width:0}.et b{font-size:15px}.et small{color:var(--mute);font-size:12px}.et em{font-style:normal;font-size:12px;color:var(--gold);overflow-wrap:anywhere}
 .eic{display:flex;gap:2px}.eic svg{width:24px;height:24px;color:var(--gold)}
 .track.t2{gap:2px}.track.t2 i{height:8px}
+.tico{width:14px;height:14px;color:var(--gold);vertical-align:-1px;margin-right:3px;flex:none}
+.chips .vez{box-shadow:0 0 0 2px var(--gold) inset}.chips .on .tico{color:#7a0f21}
+.turnbar{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--pc);border-radius:14px;padding:6px 6px 6px 12px;margin-bottom:8px}
+.turnbar .tico{width:18px;height:18px;color:var(--pc)}.turnbar .tb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.turnbar .tb b{color:var(--pc)}
+.turnbar button{min-height:40px;font-size:14px;flex:none}.turnbar.mine{background:color-mix(in srgb,var(--pc) 22%,var(--panel));animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 14px var(--pc)}}
+.top2 h2 .tico{width:20px;height:20px;color:var(--ta)}.voce{font:800 12px Nunito;background:var(--ta);color:#1a0a10;border-radius:8px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 .newp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
 </style>
 
@@ -343,6 +350,8 @@ Bardo:'<ellipse cx="24" cy="42" rx="16" ry="18"/><circle cx="24" cy="42" r="5" f
 Ranger:'<path d="M14 4q30 28 0 56" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 4v56" stroke="currentColor" stroke-width="2"/><path d="M8 32h44" stroke="currentColor" stroke-width="4"/><path d="M60 32l-12-7v14z"/><path d="M16 26l-8 6 8 6"/>',
 Centauro:'<circle cx="18" cy="10" r="6"/><path d="M12 18h12l2 18H12z"/><path d="M12 30h36q8 0 8 10v6h-6v14h-6V46H22v14h-6V46h-4z"/><path d="M56 36q6 4 4 14" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>',
 'Homem-Lagarto':'<path d="M8 20q10-12 26-8l22 6q4 2 0 6l-20 4q-4 14 6 24 4 4-2 6-20-4-22-26-8-2-10-12z"/><circle cx="24" cy="16" r="2.5" fill="var(--hole)"/><path d="M40 52q14 0 20-12" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>'});
+const TURN=()=>{if(!S||!S.players.length)return null;return P(S.turn)||S.players[0]};
+const tico=()=>'<svg class="tico" viewBox="0 0 24 24" aria-label="Vez"><path d="M6 3l14 9-14 9z" fill="currentColor"/></svg>';
 const WIN=()=>S&&S.win?S.win:10;
 const expOn=()=>EXPS.filter(e=>(S.exp||[]).includes(e.k));
 const raceList=()=>['Humano','Elfo','Anão','Halfling',...expOn().flatMap(e=>e.races)];
@@ -358,7 +367,7 @@ const MON='<svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path
 const sg=n=>(n>=0?'+':'')+n;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=n=>({id:uid(),name:n,sex:'M',level:1,races:['Humano','Humano'],classes:['Nenhuma','Nenhuma'],half:false,sup:false,items:[],tmp:0});
-const ROSTER=['Thiago','Victor','Emylly','Jilto','Carlos','Moisés','Kaio','Luan'];
+const ROSTER=['Thiago','Victor','Emylly','Jilto','Carlos','Moisés','Kaio','Luan','Christian'];
 const fresh=()=>({players:[],roster:[...ROSTER],pick:[],tab:'nova',sel:null,cb:{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null},rolls:[],log:[]});
 let S,hist=[],pending=null;
 const $=i=>document.getElementById(i);
@@ -372,7 +381,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}sync()
 let db=null,unsubs=[],RM={meta:null,pl:{}},syncedP={},syncedM='',pendR=false;
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>[...Array(4)].map(()=>CH[Math.floor(Math.random()*CH.length)]).join('');
-const metaOf=()=>({order:S.players.map(p=>p.id),exp:S.exp||[],win:WIN(),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
+const metaOf=()=>({order:S.players.map(p=>p.id),turn:S.turn||'',exp:S.exp||[],win:WIN(),cb:S.cb,log:S.log.slice(0,30),rolls:S.rolls.slice(0,30)});
 const wq={};
 function put(path,data){wq[path]=(wq[path]||Promise.resolve()).then(()=>data===null?db.doc(path).delete():db.doc(path).set(data)).catch(e=>{console.log('sync',e);toast('Erro ao salvar na sala')})}
 function sync(){
@@ -387,7 +396,8 @@ function applyRemote(){
   if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room')M=null;setTimeout(beat,0)}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
-  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];if(Array.isArray(m.exp))S.exp=m.exp.filter(x=>typeof x==='string').slice(0,12);if(+m.win>=3&&+m.win<=40)S.win=+m.win;
+  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];{const was=S.turn;S.turn=typeof m.turn==='string'?m.turn:'';if(RM.ready&&S.turn&&S.turn!==was&&S.turn===ME()){setTimeout(()=>{toast('Sua vez!');try{navigator.vibrate?.(150)}catch(e){}},50)}}
+  if(Array.isArray(m.exp))S.exp=m.exp.filter(x=>typeof x==='string').slice(0,12);if(+m.win>=3&&+m.win<=40)S.win=+m.win;
   syncedP={};S.players.forEach(p=>syncedP[p.id]=JSON.stringify(p));syncedM=JSON.stringify(metaOf());
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   const a=document.activeElement;if(a&&a.closest&&a.closest('#app')&&a.tagName==='INPUT'){pendR=true;return}
@@ -480,17 +490,19 @@ const g=(k,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${
 const NM={raio:'Força',coroa:'Nível',bolsa:'Itens',pocao:'Modificação'};
 const gl=(k,c='')=>`<span class="gl ${c}">${g(k)}<small>${NM[k]}</small></span>`;
 const off=b=>b?'':'disabled style="opacity:.45"';
+function turnBar(){const t=TURN();if(!t)return '';const mine=ME()===t.id;
+  return `<div class="turnbar ${mine?'mine':''}" style="--pc:${pcol(t)}">${tico()}<span class="tb">${mine?'<b>Sua vez!</b>':`Vez de <b>${esc(t.name)}</b>`}</span><button class="${mine?'gold':''}" data-a="pass" aria-label="Passar a vez">Passar a vez ›</button></div>`}
 const loopDeck=a=>{if(a.length<2)return a.join('');const c=x=>x.replace('<section class="slide">','<section class="slide" aria-hidden="true" inert>');return c(a[a.length-1])+a.join('')+c(a[0])};
 function vMesa(){
   const w=S.players.find(p=>p.level>=WIN());
   S.cur=Math.max(0,Math.min(S.players.length-1,S.cur|0));
   if(!S.players.length)return `<div class="card" style="justify-items:center;padding:30px">${g('mesa','xl')}<button class="gold wide" data-a="nova" aria-label="Nova partida">${g('novo')}${g('play')}</button></div>`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
-  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''}">${dot(p)}${ico(mainCls(p))}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
+  turnBar()+`<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${dot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
   `<div class="deckwrap"><button class="dnav l" data-a="go" data-d="-1" aria-label="Jogador anterior">‹</button><button class="dnav r" data-a="go" data-d="1" aria-label="Próximo jogador">›</button><div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
-      <div class="tinfo"><h2>${esc(p.name)}</h2><div class="badges">
+      <div class="tinfo"><h2>${TURN()===p?tico():''}${esc(p.name)}${ME()===p.id?'<small class="voce">você</small>':''}</h2><div class="badges">
         ${races(p).map((r,i)=>`<button class="bd" data-a="pick" data-k="race" data-id="${id}" data-i="${i}" aria-label="Trocar raça">${ico(r)}${esc(r)}</button>`).join('')}
         ${(p.sup?[0,1]:[0]).map(i=>`<button class="bd" data-a="pick" data-k="cls" data-id="${id}" data-i="${i}" aria-label="Trocar classe">${ico(p.classes[i])}${p.classes[i]==='Nenhuma'?'Sem classe':esc(p.classes[i])}</button>`).join('')}
         <button class="bd sx" data-a="pick" data-k="sex" data-id="${id}" aria-label="Trocar sexo">${p.sex==='M'?'♂':'♀'}</button></div></div>
@@ -608,7 +620,7 @@ function vResumo(){
   <div class="rlist">${S.players.map((p,i)=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],ld=p.id===top.id&&top.level>1;
     return `<button class="rrow ${i===S.cur?'cur':''}" data-a="ver" data-i="${i}" style="${pstyle(p)}" aria-label="Abrir ficha de ${esc(p.name)}">
       <span class="rem">${ico(cl[0]||'Nenhuma')}</span>
-      <span class="rinfo"><b class="nm">${dot(p)}${ld?g('coroa','xs')+' ':''}${esc(p.name)}</b><small class="nm">${[...races(p),...cl].map(k=>ico(k,'ri')).join('')} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</small></span>
+      <span class="rinfo"><b class="nm">${dot(p)}${TURN()===p?tico():''}${ld?g('coroa','xs')+' ':''}${esc(p.name)}</b><small class="nm">${[...races(p),...cl].map(k=>ico(k,'ri')).join('')} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</small></span>
       <span class="rnum"><small>Nível</small><b>${p.level}</b></span>
       <span class="rnum f"><small>Força</small><b>${str(p)}</b></span></button>`}).join('')}</div>`;
 }
@@ -687,10 +699,11 @@ function fsIcon(){const p=$('fsp');if(p)p.setAttribute('d',fsEl()?'M9 4v5H4M15 4
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,fsIcon));setTimeout(fsIcon,0);
 function fsHelp(){toast(/iPhone|iPad|iPod/.test(navigator.userAgent)?'No iPhone: Compartilhar → Adicionar à Tela de Início, e abra pelo ícone':'Use o menu do navegador → Adicionar à tela inicial')}
 const A={
+  pass(){const t=TURN();if(!t)return;const i=S.players.indexOf(t),n=S.players[(i+1)%S.players.length];act(()=>{S.turn=n.id;S.cur=S.players.indexOf(n);log(`Vez de ${n.name}`)});if(ME()===n.id)toast('Sua vez!');else toast('Vez de '+n.name);setTimeout(()=>go(S.cur),50)},
   exp(d){act(()=>{const a=new Set(S.exp||[]);a.has(d.k)?a.delete(d.k):a.add(d.k);S.exp=[...a]})},
   epic(){act(()=>{S.win=WIN()===20?10:20})},
   winlv(d){act(()=>{S.win=Math.max(3,Math.min(40,WIN()+ +d.d))})},
-  iam(d){try{localStorage.setItem('pl-eu',d.id)}catch(e){}beat();renderBS();toast('Você é '+(P(d.id)?.name||''))},
+  iam(d){try{localStorage.setItem('pl-eu',d.id)}catch(e){}beat();render();renderBS();toast('Você é '+(P(d.id)?.name||''))},
   fs(){const d=document,el=d.documentElement;if(fsEl()){const x=d.exitFullscreen||d.webkitExitFullscreen;try{const p=x&&x.call(d);p&&p.catch&&p.catch(()=>{})}catch(e){}return}
     const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return fsHelp();try{const p=rq.call(el,{navigationUI:'hide'});p&&p.catch&&p.catch(()=>fsHelp())}catch(e){fsHelp()}},
   mic(){vOn?vStop():vStart()},
@@ -714,14 +727,14 @@ const A={
   tapfirst(d){T.first=d.id;T.order=[d.id];tapPanel()},
   taporder(d){const i=T.order.indexOf(d.id);if(i>0)T.order=T.order.slice(0,i);else if(i<0)T.order.push(d.id);tapPanel()},
   tapundo(){T.order=[T.first];tapPanel()},
-  tapok(){const ord=T.order.map(P).filter(Boolean);if(ord.length!==S.players.length)return;const f=ord[0].name;act(()=>{S.players=ord;S.cur=0;S.tab='mesa';log(`${f} começa. Ordem: ${ord.map(p=>p.name).join(' → ')}`)});A.tapclose();toast(`${f} começa!`);scrollTo(0,0)},
+  tapok(){const ord=T.order.map(P).filter(Boolean);if(ord.length!==S.players.length)return;const f=ord[0].name;act(()=>{S.players=ord;S.cur=0;S.turn=ord[0].id;S.tab='mesa';log(`${f} começa. Ordem: ${ord.map(p=>p.name).join(' → ')}`)});A.tapclose();toast(`${f} começa!`);scrollTo(0,0)},
   nova(){S.pick=S.pick?.length?S.pick:S.players.map(p=>p.name).filter(n=>S.roster.includes(n));S.tab='nova';save();render();scrollTo(0,0)},
   pk(d){const n=S.roster[+d.i],i=S.pick.indexOf(n);i>=0?S.pick.splice(i,1):S.pick.push(n);save();render()},
   pkall(){S.pick=[...S.roster];save();render()},
   pknone(){S.pick=[];save();render()},
   addr(){const n=$('rn').value.trim();if(!n)return toast('Digite um nome');if(!S.roster.includes(n))S.roster.push(n);if(!S.pick.includes(n))S.pick.push(n);save();render()},
   delr(d){const n=S.roster[+d.i];ask(`Tirar ${n} da lista de jogadores?`,()=>{S.roster.splice(+d.i,1);S.pick=S.pick.filter(x=>x!==n);save();render()})},
-  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
+  startg(){if(!S.pick.length)return;act(()=>{S.players=S.pick.map((n,i)=>Object.assign(mk(n),{color:COLS[i%COLS.length]}));S.turn=S.players[0]?.id||'';S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room&&S.mkr!==false){if(db){joinRoom(newCode(),true);M={k:'room'};renderBS()}else toast('Partida criada só neste aparelho (salas indisponíveis aqui)')}},
   ren(d){S.ed=d.id;render();const e=$('nm-'+d.id);if(e){e.scrollIntoView({block:'center'});e.focus();e.select()}},
   undo(){if(!hist.length)return toast('Nada para desfazer');S=JSON.parse(hist.pop());save();render()},
   tab(d){S.tab=d.v;save();render();scrollTo(0,0)},
@@ -838,6 +851,7 @@ function start(data){
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
   S=s&&s.players?s:fresh();
   S.roster=S.roster||[...ROSTER];S.pick=S.pick||[];
+  if(!S.addedCh){if(!S.roster.includes('Christian'))S.roster.push('Christian');S.addedCh=1}
   {const used=new Set();S.players.forEach((p,i)=>{const L=palOf(p.sex);if(!p.color||used.has(p.color)||!L.includes(p.color))p.color=L.find(c=>!used.has(c))||L[i%L.length];used.add(p.color)})}
   if(S.cb){S.cb.hb=(S.cb.hb||0)+(S.cb.mb?0:0);if(S.cb.mb&&S.cb.mons[0])S.cb.mons[0].mod=(S.cb.mons[0].mod||0)+S.cb.mb;S.cb.mb=0}
   S.players.forEach(p=>{if(p.items?.length){p.gear=(p.gear||0)+p.items.filter(i=>i.on).reduce((a,i)=>a+(+i.bonus||0),0);p.items=[]}p.gear=p.gear||0});
