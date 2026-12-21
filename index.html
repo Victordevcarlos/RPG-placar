@@ -117,7 +117,8 @@ h2.sec{font-size:28px;color:var(--gold);margin:18px 0 10px}
 .brk{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
 .brk th,.brk td{padding:6px 8px;text-align:center;border-top:1px solid var(--line)}
 .brk th{font-size:13px;color:var(--mute);border-top:0}.brk td:first-child{text-align:start;color:var(--mute);font-weight:700}
-.brk .h{color:var(--gold)}.brk .m{color:#ff8a8f}.brk .tt td{font:800 24px/1.1 "Grenze Gotisch",serif}.brk .tt td:first-child{font:700 15px Nunito}
+.brk .h{color:var(--gold)}.brk .m{color:#ff8a8f}
+.tape{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);color:var(--mute)}.tape span{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:12px;font-size:13px;font-weight:800}.tape span.h{background:rgba(255,200,61,.13);color:var(--gold)}.tape span.m{background:rgba(255,138,143,.14);color:#ff8a8f}.tape span svg{width:14px;height:14px}.brk .tt td{font:800 24px/1.1 "Grenze Gotisch",serif}.brk .tt td:first-child{font:700 15px Nunito}
 .who2{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;margin-top:8px;background:#1d0d13;border-radius:10px;padding:6px 10px}
 .who2 svg{width:28px;height:28px;color:var(--gold);grid-row:span 2}.who2 span{font-size:13px;color:var(--mute)}
 .mrow{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center}.mrow span{text-align:end;color:var(--mute)}
@@ -483,7 +484,24 @@ async function initDb(){
   if(db&&(h||S.room))joinRoom(h||S.room,false);else if(!db){S.room='';render()}
 }
 
-function act(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();fn();checkWin();save();render()}
+function cbSnap(){const c=S.cb;if(!c||!c.mons||!c.mons.length||!P(c.hero))return null;const t=cbTotals();return {lvH:t.lvH,itH:t.itH,mdH:t.mdH,lvM:t.lvM,mdM:t.mdM,n:c.mons.length,hero:c.hero,helper:c.helper,rew:c.mons.reduce((s,m)=>s+(m.rew||1),0)}}
+function cbTape(b){const c=S.cb;if(!c)return;if(!c.mons||!c.mons.length){c.tape=[];return}const a=cbSnap();if(!a)return;if(!b){c.tape=[];return}
+  const T=c.tape||(c.tape=[]),push=(s,k,d,n)=>{const l=T[T.length-1];if(l&&l.s===s&&l.k===k&&['lv','it','md'].includes(k)){l.d+=d;if(!l.d)T.pop();return}T.push({s,k,d,n})};
+  if(a.hero!==b.hero)push('h','hero',0,a.hero);
+  if(a.helper!==b.helper)push('h','help',0,a.helper);
+  if(a.hero===b.hero&&a.helper===b.helper){if(a.lvH!==b.lvH)push('h','lv',a.lvH-b.lvH);if(a.itH!==b.itH)push('h','it',a.itH-b.itH);if(a.mdH!==b.mdH)push('h','md',a.mdH-b.mdH)}
+  if(a.n!==b.n)push('m',a.n>b.n?'add':'del',a.n-b.n);
+  else{if(a.lvM!==b.lvM)push('m','lv',a.lvM-b.lvM);if(a.mdM!==b.mdM)push('m','md',a.mdM-b.mdM)}
+  if(a.rew!==b.rew&&a.n===b.n)push('m','x2',a.rew-b.rew);
+  if(T.length>40)T.splice(0,T.length-40)}
+function vTape(){const T=S.cb.tape||[];if(!T.length)return'';
+  const it=e=>{const ic={lv:g('coroa','xs'),it:g('bolsa','xs'),md:g('pocao','xs')}[e.k];
+    if(e.k==='hero'||e.k==='help'){const p=P(e.n);return `<span class="h">${g(e.k==='hero'?'heroi':'ajuda','xs')}${p?esc(p.name):'—'}</span>`}
+    if(e.k==='add'||e.k==='del')return `<span class="m">${MON}${e.d>0?'+':'−'}${Math.abs(e.d)>1?Math.abs(e.d):''}</span>`;
+    if(e.k==='x2')return `<span class="m">${g('coroa','xs')}×${e.d>0?2:1}</span>`;
+    return `<span class="${e.s}">${e.s==='m'?MON:''}${ic}${sg(e.d)}</span>`};
+  return `<div class="tape">${g('hist','xs')}${T.map(it).join('')}</div>`}
+function act(fn){hist.push(JSON.stringify(S));if(hist.length>50)hist.shift();const _b=cbSnap();fn();cbTape(_b);checkWin();save();render()}
 function snapGame(w){return {gid:S.gid,at:Date.now(),win:w?{name:w.name,color:pcol(w)}:null,exp:expOn().map(e=>e.n),lv:WIN(),players:S.players.map(p=>({name:p.name,level:p.level,color:pcol(p)}))}}
 function recordGame(g0){if(!g0||!g0.gid)return;S.games=(S.games||[]).filter(x=>x.gid!==g0.gid);S.games.unshift(g0);S.games=S.games.slice(0,40)}
 function checkWin(){if(!S.players.length)return;if(!S.gid)S.gid=uid()+uid();const w=S.players.find(p=>p.level>=WIN());
@@ -612,6 +630,7 @@ function vCombate(){
   <tr><td>${gl('bolsa','row')}</td><td class="h">+${t.itH}</td><td class="m">—</td></tr>
   <tr><td>${gl('pocao','row')}</td><td class="h">${sg(t.mdH)}</td><td class="m">${sg(t.mdM)}</td></tr>
   <tr class="tt"><td>${g('raio')}</td><td class="h">${t.hs}</td><td class="m">${t.ms}</td></tr></tbody></table>
+  ${vTape()}
   ${[t.h,t.a].filter(Boolean).map(p=>`<div class="who2">${ico(mainCls(p))}<b>${esc(p.name)}</b><span>${g('coroa','xs')}${p.level} ${g('bolsa','xs')}+${gear(p)} ${g('pocao','xs')}${sg(p.tmp)}</span></div>`).join('')}
   ${c.mons.map((m,i)=>`<div class="who2 mm">${MON}<b>${i+1} · ${g('raio','xs')}${m.level+(m.mod||0)}</b><span>${g('coroa','xs')}${m.level} ${g('pocao','xs')}${sg(m.mod||0)}${m.rew>1?' '+g('coroa','xs')+'×2':''}</span></div>`).join('')}</div>
   <div class="sec2 m">${MON}</div>
