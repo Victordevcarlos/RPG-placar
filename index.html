@@ -277,6 +277,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <div class="tap" id="tap"><div class="tapmsg" id="tapmsg">☝ ☝ ☝</div><button class="tapx" data-a="tapclose" aria-label="Fechar">✕</button><div id="tapzone" class="tapzone"></div><div class="tappanel" id="tappanel"></div></div>
 <div class="ro" id="ro" data-a="rclose"><div><div class="die" id="rdie"></div><p id="rtx"></p></div></div>
 
+<script src="morphdom.min.js"></script>
 <script src="config.js"></script>
 <script>
 {
@@ -446,7 +447,7 @@ function vMesa(){
 let M=null;
 function renderBS(){
   const e=$('bs');if(!e)return;
-  if(M&&M.k==='room'){$('bsin').innerHTML=roomCard('rcin2');e.classList.add('show');return}
+  if(M&&M.k==='room'){const h=roomCard('rcin2');if($('bsin')._h!==h){$('bsin')._h=h;$('bsin').innerHTML=h}e.classList.add('show');return}
   const p=M&&P(M.id);
   if(!p){M=null;e.classList.remove('show');return}
   let h='';
@@ -462,7 +463,7 @@ function renderBS(){
     h=`<div class="bsh"><b>${esc(p.name)}</b></div><div class="opts">${list.map(([v,ic,l])=>`<button data-a="set" data-v="${v}" class="${v===cur?'on':''}">${ic}${l}</button>`).join('')}</div>
     ${M.k!=='sex'&&(RACES[cur]||CLASSES[cur])?`<div class="note"><b>${esc(cur)}:</b> ${esc(RACES[cur]||CLASSES[cur])}</div>`:''}`;
   }
-  $('bsin').innerHTML=h;e.classList.add('show');
+  const bi=$('bsin');if(bi._h!==h&&!(document.activeElement&&bi.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')){bi._h=h;bi.innerHTML=h}e.classList.add('show');
 }
 
 function cbTotals(){
@@ -548,12 +549,16 @@ function vNova(){
   <button class="gold wide" style="min-height:60px;margin-top:14px;font-size:22px" data-a="startg" ${off(S.pick.length)} aria-label="Começar">${g('play')} ${S.pick.length}</button>
   ${S.players.length?`<button class="wide" style="margin-top:8px" data-a="tab" data-v="mesa" aria-label="Voltar à partida">${g('volta')}</button>`:''}`;
 }
-function lr(){const e=$('lr');if(e)e.innerHTML=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}</button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'')}
+function lr(){const e=$('lr');if(!e)return;const h=(S.room?`<button class="rc" data-a="roomsheet" aria-label="Sala">${g('wifi')}${S.room}</button>`:'')+(S.rolls.length?`<b>${S.rolls[0]}</b>`:'');if(e._h!==h){e._h=h;e.innerHTML=h}}
 function render(){lr();setTimeout(renderBS,0);
-  $('app').innerHTML={resumo:vResumo,nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
+  const app=$('app'),html={resumo:vResumo,nova:vNova,mesa:vMesa,combate:vCombate,dado:vDado,regras:vRegras}[S.tab]();
+  if(window.morphdom&&app.firstChild&&app.dataset.tab===S.tab){const nx=document.createElement('main');nx.innerHTML=html;
+    morphdom(app,nx,{childrenOnly:true,onBeforeElUpdated:(a,b)=>{if(a===document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return false;return !a.isEqualNode(b)}})}
+  else{app.innerHTML=html;app.dataset.tab=S.tab}
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.tab));
   const dk=$('deck');
-  if(dk){dk.scrollTo({left:(S.cur+OFF())*dk.clientWidth,behavior:'instant'});let t;dk.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{
+  if(dk){const want=(S.cur+OFF())*dk.clientWidth;if(!dk._sw&&Math.abs(dk.scrollLeft-want)>2)dk.scrollTo({left:want,behavior:'instant'});
+    if(dk._bound)return;dk._bound=1;let t;dk.addEventListener('scroll',()=>{dk._sw=1;clearTimeout(t);t=setTimeout(()=>{dk._sw=0;
     const n=S.players.length,w=dk.clientWidth;let pos=Math.round(dk.scrollLeft/w),i=pos-OFF();
     if(OFF()){if(pos===0){i=n-1;dk.scrollTo({left:n*w,behavior:'instant'})}else if(pos===n+1){i=0;dk.scrollTo({left:w,behavior:'instant'})}}
     if(i!==S.cur){S.cur=i;save();mark()}},90)})}
