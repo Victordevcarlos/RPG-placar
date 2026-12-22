@@ -439,7 +439,7 @@ function sync(){
 function applyRemote(){
   const m=RM.meta;if(!m)return;
   if(m.order?.length&&!m.order.some(id=>RM.pl[id]))return;
-  if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room')M=null;setTimeout(beat,0);setTimeout(()=>{if(S.room&&!(RM.pl||{})[ME()]&&(!M||M.k==='room'))askIam()},600)}
+  if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room'&&M.k!=='iam')M=null;setTimeout(beat,0);setTimeout(()=>{if(S.room&&!(RM.pl||{})[ME()]&&(!M||M.k==='room'))askIam()},600)}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
   S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];{const was=S.turn;S.turn=typeof m.turn==='string'?m.turn:'';if(RM.ready&&S.turn&&S.turn!==was&&S.turn===ME()){setTimeout(()=>{toast('Sua vez!');try{navigator.vibrate?.(150)}catch(e){}},50)}}
