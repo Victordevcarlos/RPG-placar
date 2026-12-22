@@ -184,7 +184,7 @@ nav .i{width:30px;height:30px}
 .mini{display:flex;align-items:center;gap:3px}.mini button{width:34px;min-height:40px;padding:0;font-size:20px;border-radius:10px}
 .mini b{font:800 28px/1 "Grenze Gotisch",serif;min-width:34px;text-align:center}
 .q2{padding:8px 12px 0}.q2 button{gap:2px}.pad{padding:10px 12px 12px}
-.bs{position:fixed;inset:0;background:#000a;z-index:8;display:none;align-items:flex-end}.bs.show{display:flex}
+.bs{position:fixed;inset:0;background:#000a;z-index:8;display:none;align-items:flex-end}.bsw{position:relative;width:100%;max-width:720px;margin:0 auto}.bsx{position:absolute;top:-52px;right:12px;z-index:2;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;font-size:18px;background:var(--panel);border:2px solid var(--gold);color:var(--gold)}.bs.show{display:flex}
 .bsin{width:100%;max-width:720px;margin:0 auto;background:var(--panel);border-top:3px solid var(--gold);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:85vh;overflow:auto}
 .bsh{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--gold);font:800 26px "Grenze Gotisch",serif}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts button{min-height:58px;justify-content:flex-start;padding:0 12px;font-size:16px;gap:10px}
@@ -343,7 +343,7 @@ nav button.on{background:var(--red);color:var(--gold)}
 <div class="vtx" id="vtx"></div><div class="vres" id="vres"></div>
 <div class="newp" style="margin:0"><input id="vin" placeholder="monstro nível 10 mais 5" aria-label="Comando"><button class="gold" data-a="vsend" aria-label="Enviar comando"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <p class="vhint">Ex.: “monstro nível 10 mais 5” · “Thiago e Jilto lutando” · “Victor sobe 1 nível” · “Emylly mais 3 de item” · “Kaio mais 2” · “vitória” · “fugir”</p></div>
-<div class="bs" id="bs" data-a="bsclose"><div class="bsin" id="bsin" data-a="noop"></div></div>
+<div class="bs" id="bs" data-a="bsclose"><div class="bsw"><button class="bsx" data-a="bsclose" aria-label="Fechar">✕</button><div class="bsin" id="bsin" data-a="noop"></div></div></div>
 <div class="tap" id="tap"><div class="tapmsg" id="tapmsg">☝ ☝ ☝</div><button class="tapx" data-a="tapclose" aria-label="Fechar">✕</button><div id="tapzone" class="tapzone"></div><div class="tappanel" id="tappanel"></div></div>
 <div class="ro" id="ro" data-a="rclose"><div><div class="die" id="rdie"></div><p id="rtx"></p></div></div>
 
