@@ -875,7 +875,7 @@ const A={
     if(claim&&np){try{localStorage.setItem('pl-eu',np.id)}catch(e){}beat();render();toast('Você é '+n)}},
   lbaddin(){const i=$('lbin'),n=(i?.value||'').trim().slice(0,16);if(!n)return;if(!S.roster.includes(n))S.roster.push(n);A.lbadd({n});if(i)i.value=''},
   lbdel(d){act(()=>{S.players=S.players.filter(p=>p.id!==d.id);if(S.turn===d.id)S.turn=S.players[0]?.id||'';S.cur=0})},
-  lbstart(){if(S.players.length<2)return;act(()=>{S.lobby=false;S.tab='mesa';S.cur=0;if(!P(S.turn))S.turn=S.players[0].id});scrollTo(0,0);toast('Sorteiem quem começa no dedo ou no dado')},
+  lbstart(){if(S.players.length<2)return;act(()=>{S.lobby=false;S.tab='mesa';S.cur=0;if(!P(S.turn))S.turn=S.players[0].id});scrollTo(0,0);setTimeout(()=>A.tapopen({}),250)},
   lbnew(){act(()=>{if(S.players.length&&S.gid&&!(S.winner&&S.winner.gid===S.gid)&&S.players.some(p=>p.level>1))recordGame(snapGame(null));S.gid=uid()+uid();S.winner=null;S.players=[];S.lobby=true;S.turn='';S.cur=0;S.cb={hero:'',helper:'',hb:0,mb:0,mons:[],flee:null};S.log=[];S.pick=[];S.tab='mesa'});scrollTo(0,0);if(!S.room){if(db)joinRoom(newCode(),true);else toast('Salas indisponíveis neste aparelho')}},
   prof(d){M={k:'prof',n:d.n};renderBS()},
   delcurse(d){act(()=>{const p=P(d.id);if(p&&p.curses)p.curses.splice(+d.i,1)})},
