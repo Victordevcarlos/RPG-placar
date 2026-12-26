@@ -442,13 +442,17 @@ function sync(){
   Object.keys(syncedP).forEach(id=>{if(!P(id)){delete syncedP[id];put(base+'/jog/'+id,null)}});
   const m=metaOf(),mj=JSON.stringify(m);if(syncedM!==mj){syncedM=mj;put(base,JSON.parse(mj))}
 }
+// Alguém passou a vez em outro celular: esta tela também vai para a ficha de quem joga agora.
+function turnJump(mine){const id=S.turn;setTimeout(()=>{const p=P(id);if(!p||S.turn!==id)return;const a=document.activeElement;if(a&&a.tagName==='INPUT')return;
+  if(S.tab==='combate'&&!S.cb.mons.length){S.tab='mesa';render()}
+  if(S.tab==='mesa'&&$('deck'))go(S.players.indexOf(p));else S.cur=S.players.indexOf(p);if(!mine)toast('Vez de '+p.name)},60)}
 function applyRemote(){
   const m=RM.meta;if(!m)return;
   if(m.order?.length&&!m.order.some(id=>RM.pl[id]))return;
   if(!RM.ready){RM.ready=true;if(S.tab==='nova')S.tab='mesa';if(M&&M.k!=='room'&&M.k!=='iam')M=null;setTimeout(beat,0);setTimeout(()=>{if(S.room&&!(RM.pl||{})[ME()]&&(!M||M.k==='room'))askIam()},600)}
   const ids=[...m.order.filter(id=>RM.pl[id]),...Object.keys(RM.pl).filter(id=>!m.order.includes(id))];
   S.players=ids.map(id=>JSON.parse(JSON.stringify(RM.pl[id])));
-  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];{const was=S.turn;S.turn=typeof m.turn==='string'?m.turn:'';if(RM.ready&&S.turn&&S.turn!==was&&S.turn===ME()){setTimeout(()=>{toast('Sua vez!');try{navigator.vibrate?.(150)}catch(e){}},50)}}
+  S.cb=JSON.parse(JSON.stringify(m.cb||{hero:'',helper:'',hb:0,mb:0,mons:[],flee:null}));S.log=[...(m.log||[])];S.rolls=[...(m.rolls||[])];{const was=S.turn;S.turn=typeof m.turn==='string'?m.turn:'';if(RM.ready&&S.turn&&S.turn!==was){const mine=S.turn===ME();if(mine)setTimeout(()=>{toast('Sua vez!');try{navigator.vibrate?.(150)}catch(e){}},50);if(was&&P(S.turn))turnJump(mine)}}
   if(typeof m.gid==='string'&&m.gid)S.gid=m.gid;
   if(m.st&&typeof m.st==='object'&&typeof m.st.gid==='string'&&m.st.p&&typeof m.st.p==='object')S.st=JSON.parse(JSON.stringify(m.st));
   {const w=m.winner,okW=S.players.some(p=>p.level>=(+m.win||WIN()));if(okW&&w&&typeof w==='object'&&typeof w.gid==='string'&&typeof w.name==='string'){const nw=!(S.winner&&S.winner.gid===w.gid&&S.winner.at===w.at);S.winner={gid:w.gid,id:String(w.id||''),name:w.name.slice(0,24),color:String(w.color||''),at:+w.at||0};if(nw&&RM.ready){recordGame(snapGame(P(S.winner.id)||{name:S.winner.name,color:'#ffc83d'}));setTimeout(showWin,80)}}else if(!w||!okW)winDrop()}
