@@ -197,7 +197,7 @@ nav .i{width:30px;height:30px}
 .roomb{color:var(--gold)}.roomb .i{width:30px;height:30px}.bsin .roomc{margin:0;border:0;background:none;padding:0}
 .rsw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;color:var(--mute)}
 .tinfo{min-width:0}.top2 h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(22px,7vw,32px)!important}
-.chips button{max-width:46vw}.chips button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;line-height:38px}
+.chips button{max-width:58vw}.rdot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;margin-right:5px;vertical-align:middle;color:#1a0a10;box-shadow:0 0 0 2px rgba(0,0,0,.35)}.chips .rdot svg{width:21px;height:21px;margin:0;vertical-align:0;stroke-width:4.5}.chips button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:inline-block;line-height:38px}
 .pick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))!important}
 .pk button:first-child{min-width:0;justify-content:flex-start}.pk button:first-child{padding:0 4px 0 10px;gap:6px}.pk .x{width:36px;min-width:36px}.pk .x .i{width:18px;height:18px}
 @media(max-width:360px){.pk b{width:22px!important;height:22px!important;font-size:12px!important}.pk button:first-child{font-size:14px;padding-left:8px}}.nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -372,6 +372,8 @@ Halfling:'<circle cx="20" cy="14" r="7"/><circle cx="32" cy="10" r="8"/><circle 
 };
 const MASKI={Mago:'mk-mago',Ladrão:'mk-ladrao',Clérigo:'mk-clerigo',Nenhuma:'mk-semclasse'};
 const ico=(k,c='')=>MASKI[k]?`<svg viewBox="0 0 64 64" aria-hidden="true" class="ol ${c}"><g ${k==='Mago'?'':'filter="url(#ol-f)"'}><rect width="64" height="64" fill="currentColor" mask="url(#${MASKI[k]})"/></g></svg>`:`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" class="ol ${c}" style="--hole:currentColor">${ICON[k]||ICON.Nenhuma}</svg>`;
+// Bolinha na cor do jogador com o desenho da raça (Mestiço mostra as duas).
+const raceDot=p=>[...new Set(races(p))].map(k=>`<i class="rdot" style="background:${pcol(p)}" role="img" aria-label="${esc(k)}">${ico(k)}</i>`).join('');
 const mainCls=p=>classes(p)[0]||'Nenhuma';
 // Expansões que aparecem no app. Para voltar outra, acrescente o código dela aqui (m2, m3, m4...).
 const EXP_ON=['m5','m10'];
@@ -618,7 +620,7 @@ function vMesa(){
   if(S.room&&(S.lobby||!S.players.length))return vLobby();
   if(!S.players.length)return `<div class="wait"><div class="wico">${g('wifi')}</div>${S.room?`<h2>Sala pronta</h2><p>Escolha os jogadores para começar a partida, ou espere quem criou a sala começar.</p>`:`<h2>Esperando você entrar numa sala</h2><p>Digite o código que apareceu no celular de quem criou, abra o link ou leia o QR Code. Ou crie uma sala nova.</p>`}</div>${S.room?`<button class="wide gold" style="margin:10px 0" data-a="nova">${g('novo')} Iniciar partida nesta sala</button>`:''}${roomCard('rcin3')}${S.room?'':`<button class="wide" style="margin-top:10px" data-a="nova">${g('novo')} Jogar só neste celular</button>`}`;
   return (w?`<div class="win">${g('trofeu','xl')}<h2>${esc(w.name)}</h2></div>`:'')+
-  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${dot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
+  `<div class="chips" id="chips">${S.players.map((p,i)=>`<button data-a="go" data-i="${i}" class="${i===S.cur?'on':''} ${TURN()===p?'vez':''}">${raceDot(p)}${ico(mainCls(p))}${TURN()===p?tico():''}${esc(p.name)} <b>${p.level}</b></button>`).join('')}</div>`+
   `<div class="deckwrap"><button class="dnav l" data-a="go" data-d="-1" aria-label="Jogador anterior">‹</button><button class="dnav r" data-a="go" data-d="1" aria-label="Próximo jogador">›</button><div class="deck" id="deck">${loopDeck(S.players.map(p=>{const cl=classes(p),th=THEME[cl[0]||'Nenhuma'],id=p.id;return `<section class="slide"><div class="sheet" style="${pstyle(p)}">
     <div class="top top2">${ico(cl[0]||'Nenhuma','wm')}
       <button class="emb2" data-a="pick" data-k="cls" data-id="${id}" data-i="0" aria-label="Trocar classe">${ico(cl[0]||'Nenhuma')}</button>
